@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fixly Scan Check</title>
+<style>body{font:16px system-ui;max-width:680px;margin:3rem auto;padding:0 1rem}label{display:block;margin:1rem 0}button{padding:.7rem 1rem}pre{white-space:pre-wrap;background:#f4f4f4;padding:1rem}</style></head>
+<body><h1>Fixly Scan Quality Check</h1><p>Use three well-lit, overlapping images with a visible reference marker. This checks capture quality; it does not promise body measurements.</p>
+<form id="scan"><label>Front <input type="file" name="front" accept="image/*" capture="environment" required></label><label>Side <input type="file" name="side" accept="image/*" capture="environment" required></label><label>Back <input type="file" name="back" accept="image/*" capture="environment" required></label><button>Check scan</button></form><pre id="result">Waiting for images.</pre>
+<script>document.querySelector('#scan').addEventListener('submit',async e=>{e.preventDefault();const output=document.querySelector('#result');output.textContent='Checking…';const response=await fetch('/validate-scan-quality',{method:'POST',body:new FormData(e.target)});output.textContent=JSON.stringify(await response.json(),null,2)})</script>
+</body></html>

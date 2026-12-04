@@ -1,0 +1,291 @@
+# PROJECT: FIXLY AI BODY MEASUREMENT ENGINE
+
+Act as a senior AI engineer, computer vision researcher, Python developer, and 3D reconstruction specialist.
+
+I want you to develop a production-oriented AI BODY MEASUREMENT ENGINE for a commercial fashion technology product.
+
+IMPORTANT: You are developing ONLY the AI measurement engine. Do not build a website, mobile application, customer dashboard, login system, payment system, or clothing brand interface.
+
+The purpose of this engine is to calculate human body measurements from photographs captured using ordinary smartphone cameras.
+
+## 1. PROJECT OBJECTIVE
+
+Develop an AI-powered system that accepts multiple photographs of a human body and calculates accurate physical body measurements in centimetres.
+
+The system must support:
+- Android smartphone photographs.
+- iPhone photographs.
+- Tablet photographs.
+- Standard webcam photographs.
+
+Do not require LiDAR, TrueDepth, infrared dot projectors, or dedicated depth sensors.
+
+The system should work using ordinary RGB images.
+
+## 2. INPUT REQUIREMENTS
+
+The engine should accept:
+
+1. Front-facing full-body photograph.
+2. Side-facing full-body photograph.
+3. Back-facing full-body photograph.
+4. User's actual height in centimetres.
+
+The engine must validate:
+- Full body visibility.
+- Image quality.
+- Camera angle.
+- Human posture.
+- Lighting conditions.
+- Body orientation.
+- Image resolution.
+
+Reject photographs that cannot produce sufficiently reliable measurements.
+
+Do not silently generate measurements from poor-quality photographs.
+
+## 3. COMPUTER VISION
+
+Investigate and integrate suitable technologies:
+
+- Python.
+- OpenCV.
+- MediaPipe Pose.
+- Human segmentation.
+- Body landmark detection.
+- Photogrammetry.
+- Multi-view geometry.
+- 3D human body reconstruction.
+- SMPL-based body models, subject to licensing requirements.
+
+Evaluate suitable models rather than blindly selecting one.
+
+The system should reconstruct a consistent 3D representation of the human body using multiple photographs.
+
+Do not assume that 2D pixel distances directly represent physical body dimensions.
+
+## 4. BODY MEASUREMENTS
+
+The engine must calculate the following measurements:
+
+UPPER BODY:
+
+1. Neck circumference.
+2. Shoulder width.
+3. Chest circumference.
+4. Upper chest circumference.
+5. Waist circumference.
+6. Stomach circumference.
+7. Hip circumference.
+8. Back width.
+9. Front length.
+10. Back length.
+11. Shirt length.
+
+ARMS:
+
+12. Sleeve length.
+13. Upper arm circumference.
+14. Bicep circumference.
+15. Elbow circumference.
+16. Forearm circumference.
+17. Wrist circumference.
+18. Armhole circumference.
+
+ADDITIONAL:
+
+19. Neck width.
+20. Neck depth.
+21. Shoulder slope.
+22. Chest depth.
+23. Waist depth.
+
+All measurements must be returned in centimetres.
+
+Clearly distinguish between anatomical measurements and garment construction measurements.
+
+## 5. MEASUREMENT ALGORITHM
+
+Develop algorithms to estimate:
+
+- Body circumference.
+- Body width.
+- Body depth.
+- Shoulder-to-shoulder distance.
+- Arm lengths.
+- Torso lengths.
+- Neck dimensions.
+
+Use reconstructed 3D geometry wherever possible.
+
+The system must account for:
+- Body proportions.
+- Camera calibration.
+- Perspective distortion.
+- Image scaling.
+- Camera orientation.
+- Human pose variation.
+
+If the available images do not contain enough information to calculate a particular measurement reliably, return an uncertainty warning instead of inventing a number.
+
+## 6. ACCURACY VALIDATION
+
+Accuracy is the highest priority.
+
+Do not claim 100% accuracy.
+
+Build a validation framework that compares AI-generated measurements against manually collected professional tailor measurements.
+
+Calculate:
+
+- Mean Absolute Error (MAE).
+- Root Mean Square Error (RMSE).
+- Mean Absolute Percentage Error (MAPE).
+- Measurement-specific error.
+- Measurement repeatability.
+- Confidence intervals.
+
+Create a testing framework with multiple subjects, different body types, different heights, and different smartphone cameras.
+
+Provide a detailed accuracy report.
+
+Never present estimated or simulated results as actual experimental results.
+
+## 7. API REQUIREMENTS
+
+Create a Python FastAPI backend.
+
+Provide endpoints:
+
+POST /measure
+
+Accept:
+- Front photograph.
+- Side photograph.
+- Back photograph.
+- Height in centimetres.
+
+Return:
+- All calculated measurements.
+- Unit.
+- Confidence score or uncertainty estimate.
+- Image validation status.
+- Measurement warnings.
+- Processing status.
+
+POST /validate-images
+
+Check whether submitted photographs are suitable for measurement.
+
+GET /health
+
+Check engine availability.
+
+The API must return structured JSON.
+
+## 8. PRIVACY
+
+This system will be used in commercial clothing outlets.
+
+Therefore:
+
+- Do not permanently store customer photographs.
+- Process photographs temporarily.
+- Delete temporary images after processing.
+- Do not implement facial recognition.
+- Do not identify customers.
+- Do not create customer profiles.
+- Do not create a customer database.
+
+The system should only return body measurements.
+
+## 9. CODE QUALITY
+
+Requirements:
+
+- Modular Python architecture.
+- Clean code.
+- Type hints.
+- Proper exception handling.
+- Logging.
+- Input validation.
+- Unit tests.
+- Integration tests.
+- Documentation.
+- requirements.txt.
+- README.md.
+
+Use a modular folder structure.
+
+Separate:
+- Image preprocessing.
+- Body detection.
+- Landmark detection.
+- Camera calibration.
+- 3D reconstruction.
+- Measurement extraction.
+- Accuracy validation.
+- API layer.
+
+## 10. DEVELOPMENT STRATEGY
+
+Do not attempt to build everything in one step.
+
+Follow these phases:
+
+PHASE 1:
+Research available computer vision and 3D reconstruction technologies.
+
+PHASE 2:
+Build image validation and human body landmark detection.
+
+PHASE 3:
+Develop camera calibration and multi-view reconstruction.
+
+PHASE 4:
+Develop body measurement algorithms.
+
+PHASE 5:
+Build the measurement API.
+
+PHASE 6:
+Build the accuracy testing framework.
+
+PHASE 7:
+Optimize and document the system.
+
+After completing each phase:
+- Explain what was implemented.
+- List files created.
+- Run tests.
+- Identify limitations.
+- Explain what remains.
+
+Do not proceed blindly if a previous phase has unresolved technical issues.
+
+## 11. IMPORTANT RESTRICTIONS
+
+Do not:
+
+- Build a frontend.
+- Build a mobile application.
+- Build a clothing store website.
+- Recommend shirt sizes.
+- Generate clothing size recommendations.
+- Build a customer database.
+- Build payment functionality.
+- Add unnecessary AI chatbots.
+
+This is strictly an AI BODY MEASUREMENT ENGINE.
+
+## 12. FINAL OBJECTIVE
+
+The final engine should accept ordinary smartphone photographs and produce a scientifically validated human body measurement chart.
+
+Our commercial objective is to help clothing brands measure customers accurately enough to support customized shirt manufacturing.
+
+Prioritize measurement accuracy, scientific validation, reproducibility, privacy, and reliability over development speed.
+
+Start with PHASE 1.
+
+Before writing major implementation code, explain the proposed technical architecture, research the limitations of ordinary RGB photography, identify the best available algorithms, and establish a realistic accuracy-validation strategy.
