@@ -7,17 +7,22 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.models import CaptureProtocol, ImageValidationResponse, MeasurementResponse, View
-from app.services.capture_protocol import validate_capture_protocol
-from app.services.camera_calibration import calibrate_checkerboard
-from app.services.marker_scale import detect_apriltag, detect_aruco, estimate_aruco_pose, verify_marker_consistency
-from app.services.scan_reconstruction import reconstruct_temporary_scan
-from app.services.scan_quality import assess_image_quality, assess_reconstruction_sequence, feature_overlap
 from app.services.accuracy_validation import calculate_accuracy
-from app.services.visual_odometry import estimate_motion
+from app.services.camera_calibration import calibrate_checkerboard
+from app.services.capture_protocol import validate_capture_protocol
 from app.services.image_validation import validate_image
+from app.services.marker_scale import (
+    detect_apriltag,
+    detect_aruco,
+    estimate_aruco_pose,
+    verify_marker_consistency,
+)
 from app.services.measurement_provider import UnconfiguredMeasurementProvider
+from app.services.scan_quality import assess_image_quality, assess_reconstruction_sequence, feature_overlap
+from app.services.scan_reconstruction import reconstruct_temporary_scan
+from app.services.visual_odometry import estimate_motion
 
-app = FastAPI(title="Fixly AI Body Measurement Engine", version="0.1.0")
+app = FastAPI(title="Fixly AI Body Measurement Engine", version="0.2.0")
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 provider = UnconfiguredMeasurementProvider()
 
@@ -32,8 +37,10 @@ async def read_upload(upload: UploadFile) -> bytes:
     return contents
 
 
-def parse_protocol(capture_protocol: str) -> CaptureProtocol:
-    """Parse protocol metadata sent as a JSON multipart form field."""
+def parse_protocol(capture_protocol: str | None) -> CaptureProtocol:
+    """Parse protocol metadata sent as JSON, or fall back to RGB showroom defaults."""
+    if not capture_protocol:
+        return CaptureProtocol()
     try:
         return CaptureProtocol.model_validate(json.loads(capture_protocol))
     except (json.JSONDecodeError, ValueError) as error:
@@ -61,7 +68,7 @@ def scan_screen() -> FileResponse:
 async def validate_scan_quality(
     front: UploadFile = File(...), side: UploadFile = File(...), back: UploadFile = File(...)
 ) -> dict[str, object]:
-    """Report real quality, ArUco-scale, and pairwise feature-overlap checks."""
+    """Report image quality, MediaPipe pose/orientation checks, and ArUco scale markers."""
     front_bytes, side_bytes, back_bytes = await read_upload(front), await read_upload(side), await read_upload(back)
     try:
         quality = {
@@ -69,9 +76,10 @@ async def validate_scan_quality(
             "side": assess_image_quality(side_bytes),
             "back": assess_image_quality(back_bytes),
         }
-        overlap = {
-            "front_side": feature_overlap(front_bytes, side_bytes),
-            "side_back": feature_overlap(side_bytes, back_bytes),
+        pose_validation = {
+            "front": validate_image(front_bytes, View.FRONT),
+            "side": validate_image(side_bytes, View.SIDE),
+            "back": validate_image(back_bytes, View.BACK),
         }
         markers = {
             "front": {"aruco": detect_aruco(front_bytes), "apriltag": detect_apriltag(front_bytes)},
@@ -79,18 +87,23 @@ async def validate_scan_quality(
             "back": {"aruco": detect_aruco(back_bytes), "apriltag": detect_apriltag(back_bytes)},
         }
         scale_consistency = verify_marker_consistency([front_bytes, side_bytes, back_bytes])
+        overlap = {
+            "front_side": feature_overlap(front_bytes, side_bytes),
+            "side_back": feature_overlap(side_bytes, back_bytes),
+        }
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+
     accepted = all(item.accepted for item in quality.values()) and all(
-        count >= 30 for count in overlap.values()
+        item.accepted for item in pose_validation.values()
     )
     return {
-        "accepted_for_reconstruction": accepted,
+        "accepted_for_measurement": accepted,
+        "pose_validation": {k: v.model_dump() for k, v in pose_validation.items()},
         "quality": quality,
-        "verified_matches": overlap,
         "scale_markers": markers,
         "scale_consistency": scale_consistency,
-        "warning": "Marker visibility is not enough for centimetres; pose and scale require calibrated intrinsics.",
+        "verified_matches": overlap,
     }
 
 
@@ -119,7 +132,7 @@ async def estimate_camera_motion(
     """Check visual tracking between consecutive RGB frames using known intrinsics."""
     matrix = parse_json(camera_matrix, "camera_matrix")
     if not isinstance(matrix, list):
-        raise HTTPException(status_code=422, detail="camera_matrix must be a 3×3 JSON array.")
+        raise HTTPException(status_code=422, detail="camera_matrix must be a 3x3 JSON array.")
     try:
         tracking = estimate_motion(await read_upload(first), await read_upload(second), matrix)
     except (ValueError, TypeError) as error:
@@ -179,7 +192,10 @@ async def reconstruct_scan(images: list[UploadFile] = File(...)) -> dict[str, ob
     image_bytes = [await read_upload(image) for image in images]
     sequence = assess_reconstruction_sequence(image_bytes)
     if not sequence.accepted:
-        raise HTTPException(status_code=422, detail={"sequence": sequence, "message": "Improve the capture sequence before reconstruction."})
+        raise HTTPException(
+            status_code=422,
+            detail={"sequence": sequence, "message": "Improve the capture sequence before reconstruction."},
+        )
     try:
         return reconstruct_temporary_scan(image_bytes)
     except (RuntimeError, ValueError) as error:
@@ -188,8 +204,10 @@ async def reconstruct_scan(images: list[UploadFile] = File(...)) -> dict[str, ob
 
 @app.post("/validate-images", response_model=ImageValidationResponse)
 async def validate_images(
-    capture_protocol: str = Form(...),
-    front: UploadFile = File(...), side: UploadFile = File(...), back: UploadFile = File(...),
+    front: UploadFile = File(...),
+    side: UploadFile = File(...),
+    back: UploadFile = File(...),
+    capture_protocol: str | None = Form(default=None),
 ) -> ImageValidationResponse:
     protocol_result = validate_capture_protocol(parse_protocol(capture_protocol))
     front_bytes, side_bytes, back_bytes = await read_upload(front), await read_upload(side), await read_upload(back)
@@ -208,10 +226,10 @@ async def validate_images(
 @app.post("/measure", response_model=MeasurementResponse)
 async def measure(
     height_cm: float = Form(..., gt=80, lt=260),
-    capture_protocol: str = Form(...),
     front: UploadFile = File(...),
     side: UploadFile = File(...),
     back: UploadFile = File(...),
+    capture_protocol: str | None = Form(default=None),
 ) -> MeasurementResponse:
     protocol_result = validate_capture_protocol(parse_protocol(capture_protocol))
     front_bytes, side_bytes, back_bytes = await read_upload(front), await read_upload(side), await read_upload(back)

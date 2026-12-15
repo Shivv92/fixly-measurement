@@ -16,21 +16,18 @@ class ValidationResult(BaseModel):
     accepted: bool
     checks: dict[str, bool]
     warnings: list[str] = Field(default_factory=list)
+    metrics: dict[str, float | int | str | bool | None] = Field(default_factory=dict)
 
 
 class CaptureProtocol(BaseModel):
-    """Operator-supplied facts required before a scan can enter the 3D pipeline.
+    """Showroom capture gates before images enter the 3D measurement pipeline."""
 
-    These fields are quality gates, not proof of accuracy. Production deployment should
-    populate them from trusted scanner telemetry rather than user-entered values.
-    """
-
-    depth_capture: bool
-    calibration_marker_mm: float = Field(gt=0)
-    camera_distance_cm: float = Field(gt=0)
-    fitted_clothing: bool
-    neutral_pose: bool
-    scan_repetitions: int = Field(ge=1, le=5)
+    depth_capture: bool = False
+    calibration_marker_mm: float | None = Field(default=None, gt=0)
+    camera_distance_cm: float = Field(default=250.0, gt=0)
+    fitted_clothing: bool = True
+    neutral_pose: bool = True
+    scan_repetitions: int = Field(default=1, ge=1, le=5)
 
 
 class CaptureProtocolResult(BaseModel):

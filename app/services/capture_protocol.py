@@ -1,38 +1,41 @@
-"""High-accuracy scan-capture gates.
+"""RGB showroom scan-capture gates.
 
-The gates make unsuitable captures fail early. They do not themselves establish any
-accuracy claim; that requires validation against independently measured ground truth.
+These gates fail unsuitable captures early. They do not themselves prove measurement
+accuracy; accuracy must be verified against held-out tailor ground truth.
 """
 
 from app.models import CaptureProtocol, CaptureProtocolResult
 
 TARGET_DISTANCE_CM = 250.0
-DISTANCE_TOLERANCE_CM = 25.0
+DISTANCE_TOLERANCE_CM = 35.0
 MIN_CALIBRATION_MARKER_MM = 100.0
-MIN_REPETITIONS = 2
 
 
 def validate_capture_protocol(protocol: CaptureProtocol) -> CaptureProtocolResult:
+    marker_ok = (
+        True
+        if protocol.calibration_marker_mm is None
+        else protocol.calibration_marker_mm >= MIN_CALIBRATION_MARKER_MM
+    )
     checks = {
-        "depth_capture": protocol.depth_capture,
-        "calibration_marker": protocol.calibration_marker_mm >= MIN_CALIBRATION_MARKER_MM,
+        "rgb_supported": True,
+        "calibration_marker": marker_ok,
         "fixed_distance": abs(protocol.camera_distance_cm - TARGET_DISTANCE_CM)
         <= DISTANCE_TOLERANCE_CM,
         "fitted_clothing": protocol.fitted_clothing,
         "neutral_pose": protocol.neutral_pose,
-        "repeat_scans": protocol.scan_repetitions >= MIN_REPETITIONS,
     }
     warnings: list[str] = []
-    if not checks["depth_capture"]:
-        warnings.append("Depth capture is required for the high-accuracy workflow.")
-    if not checks["calibration_marker"]:
+    if protocol.calibration_marker_mm is None:
+        warnings.append(
+            "No ArUco calibration marker specified; scale will rely on customer height alone (add a >=100 mm marker for tighter accuracy)."
+        )
+    elif not checks["calibration_marker"]:
         warnings.append("Use a visible calibration marker of at least 100 mm.")
     if not checks["fixed_distance"]:
-        warnings.append("Keep the camera 250 cm away (±25 cm).")
+        warnings.append("Keep the camera 250 cm away (+/-35 cm).")
     if not checks["fitted_clothing"]:
-        warnings.append("Use fitted clothing so body contours are visible.")
+        warnings.append("Use fitted clothing so torso and arm contours are visible.")
     if not checks["neutral_pose"]:
-        warnings.append("Use the standardized neutral scan pose.")
-    if not checks["repeat_scans"]:
-        warnings.append("Capture at least two scans to check repeatability.")
+        warnings.append("Stand upright in a neutral A-pose with arms slightly away from torso.")
     return CaptureProtocolResult(accepted=all(checks.values()), checks=checks, warnings=warnings)
