@@ -325,7 +325,14 @@ def measure_limb_diameter_cm(
                 break
             neg_dist = float(s)
 
-        total = pos_dist + neg_dist + 1.0
+        if pos_dist >= max_step - 1 and neg_dist >= max_step - 1:
+            continue
+        smaller = min(pos_dist, neg_dist)
+        larger = max(pos_dist, neg_dist)
+        if smaller > 0 and (larger >= max_step - 1 or larger > smaller * 1.45):
+            total = 2.0 * smaller + 1.0
+        else:
+            total = pos_dist + neg_dist + 1.0
         if 3.0 <= total < bone_len * 0.95:
             diameters.append(total)
 
