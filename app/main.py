@@ -17,14 +17,14 @@ from app.services.marker_scale import (
     estimate_aruco_pose,
     verify_marker_consistency,
 )
-from app.services.measurement_provider import UnconfiguredMeasurementProvider
+from app.services.measurement_provider import MultiViewAnthropometryProvider
 from app.services.scan_quality import assess_image_quality, assess_reconstruction_sequence, feature_overlap
 from app.services.scan_reconstruction import reconstruct_temporary_scan
 from app.services.visual_odometry import estimate_motion
 
-app = FastAPI(title="Fixly AI Body Measurement Engine", version="0.2.0")
+app = FastAPI(title="Fixly AI Body Measurement Engine", version="0.3.0")
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
-provider = UnconfiguredMeasurementProvider()
+provider = MultiViewAnthropometryProvider()
 
 
 async def read_upload(upload: UploadFile) -> bytes:
@@ -247,6 +247,6 @@ async def measure(
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=validation.model_dump())
     try:
         measurements = provider.estimate(front_bytes, side_bytes, back_bytes, height_cm)
-    except RuntimeError as error:
+    except (RuntimeError, ValueError) as error:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
     return MeasurementResponse(status="completed", measurements=measurements, validation=validation)

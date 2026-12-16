@@ -1,7 +1,182 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fixly Scan Check</title>
-<style>body{font:16px system-ui;max-width:680px;margin:3rem auto;padding:0 1rem}label{display:block;margin:1rem 0}button{padding:.7rem 1rem}pre{white-space:pre-wrap;background:#f4f4f4;padding:1rem}</style></head>
-<body><h1>Fixly Scan Quality Check</h1><p>Use three well-lit, overlapping images with a visible reference marker. This checks capture quality; it does not promise body measurements.</p>
-<form id="scan"><label>Front <input type="file" name="front" accept="image/*" capture="environment" required></label><label>Side <input type="file" name="side" accept="image/*" capture="environment" required></label><label>Back <input type="file" name="back" accept="image/*" capture="environment" required></label><button>Check scan</button></form><pre id="result">Waiting for images.</pre>
-<script>document.querySelector('#scan').addEventListener('submit',async e=>{e.preventDefault();const output=document.querySelector('#result');output.textContent='Checking…';const response=await fetch('/validate-scan-quality',{method:'POST',body:new FormData(e.target)});output.textContent=JSON.stringify(await response.json(),null,2)})</script>
-</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fixly AI Body Measurement</title>
+  <style>
+    :root { --bg:#090d16; --card:rgba(19,27,46,0.85); --border:rgba(99,179,237,0.22); --accent:#38bdf8; --accent2:#818cf8; --text:#f1f5f9; --muted:#94a3b8; --ok:#22c55e; --err:#ef4444; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+    body { background:radial-gradient(circle at top,#131e36,#090d16 65%); color:var(--text); min-height:100vh; padding:18px 14px 40px; }
+    .wrap { max-width:520px; margin:0 auto; }
+    h1 { font-size:1.5rem; letter-spacing:0.5px; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+    .sub { color:var(--muted); font-size:0.88rem; margin:6px 0 18px; line-height:1.4; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; backdrop-filter:blur(10px); }
+    label { display:block; font-size:0.85rem; color:var(--muted); margin-bottom:6px; font-weight:600; }
+    input[type="number"] { width:100%; padding:11px 12px; border-radius:10px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:1rem; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+    .slot { background:#0f172a; border:1px dashed var(--border); border-radius:12px; padding:10px 6px; text-align:center; cursor:pointer; position:relative; overflow:hidden; }
+    .slot input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+    .slot img { width:100%; height:92px; object-fit:cover; border-radius:8px; display:none; margin-bottom:6px; }
+    .slot span { font-size:0.8rem; color:var(--accent); font-weight:600; }
+    .btn { width:100%; padding:13px; border:none; border-radius:12px; font-size:1rem; font-weight:700; cursor:pointer; background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#090d16; margin-top:14px; }
+    .btn:disabled { opacity:0.5; cursor:not-allowed; }
+    .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+    .btn-sec { padding:11px; border-radius:10px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-weight:600; cursor:pointer; font-size:0.9rem; }
+    .status { font-size:0.88rem; margin-top:12px; padding:10px 12px; border-radius:10px; display:none; line-height:1.45; }
+    .status.err { display:block; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.4); color:#fecaca; }
+    .status.info { display:block; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); color:#bae6fd; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:0.88rem; }
+    th,td { padding:8px 6px; border-bottom:1px solid rgba(148,163,184,0.14); text-align:left; }
+    th { color:var(--muted); font-size:0.78rem; text-transform:uppercase; }
+    td.num { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; color:var(--accent); }
+    #resultCard { display:none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>FIXLY AI MEASUREMENT</h1>
+    <p class="sub">Stand ~2.5m away in fitted clothing, full body head-to-feet in frame, arms slightly out (A-pose).</p>
+
+    <div class="card">
+      <label for="height">Customer Height (cm)</label>
+      <input id="height" type="number" step="0.5" min="100" max="230" value="175" placeholder="e.g. 175" />
+
+      <div class="grid3">
+        <div class="slot"><img id="prevFront" /><span>+ Front</span><input id="front" type="file" accept="image/*" capture="environment" /></div>
+        <div class="slot"><img id="prevSide" /><span>+ Side (90°)</span><input id="side" type="file" accept="image/*" capture="environment" /></div>
+        <div class="slot"><img id="prevBack" /><span>+ Back</span><input id="back" type="file" accept="image/*" capture="environment" /></div>
+      </div>
+
+      <button id="runBtn" class="btn">Generate 23 Measurements</button>
+      <div id="statusBox" class="status"></div>
+    </div>
+
+    <div id="resultCard" class="card">
+      <h2 style="font-size:1.1rem;margin-bottom:4px;">Digital Measurement Chart</h2>
+      <p id="metaLine" style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;"></p>
+      <table>
+        <thead><tr><th>Measurement</th><th style="text-align:right;">cm</th><th style="text-align:right;">in</th></tr></thead>
+        <tbody id="chartBody"></tbody>
+      </table>
+      <div class="btn-row">
+        <button id="saveBtn" class="btn-sec">Save Chart PNG</button>
+        <button id="waBtn" class="btn-sec">Share on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bindPreview = (id, prevId) => {
+      document.getElementById(id).addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const img = document.getElementById(prevId);
+        img.src = URL.createObjectURL(f);
+        img.style.display = "block";
+      });
+    };
+    bindPreview("front", "prevFront");
+    bindPreview("side", "prevSide");
+    bindPreview("back", "prevBack");
+
+    const labelize = (k) => k.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    let lastData = null;
+
+    document.getElementById("runBtn").addEventListener("click", async () => {
+      const statusBox = document.getElementById("statusBox");
+      const resultCard = document.getElementById("resultCard");
+      const btn = document.getElementById("runBtn");
+      const h = document.getElementById("height").value;
+      const front = document.getElementById("front").files[0];
+      const side = document.getElementById("side").files[0];
+      const back = document.getElementById("back").files[0];
+
+      if (!h || !front || !side || !back) {
+        statusBox.className = "status err";
+        statusBox.textContent = "Please enter height and capture Front, Side, and Back photos.";
+        return;
+      }
+
+      btn.disabled = true;
+      resultCard.style.display = "none";
+      statusBox.className = "status info";
+      statusBox.textContent = "Analyzing 3 views with MediaPipe & calculating 23 measurements...";
+
+      const form = new FormData();
+      form.append("height_cm", h);
+      form.append("front", front);
+      form.append("side", side);
+      form.append("back", back);
+
+      try {
+        const res = await fetch("/measure", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) {
+          const msgs = [];
+          if (data.detail && data.detail.images) {
+            data.detail.images.forEach((im) => {
+              if (!im.accepted) msgs.push(`${im.view.toUpperCase()}: ${im.warnings.join(" ")}`);
+            });
+          } else {
+            msgs.push(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
+          }
+          statusBox.className = "status err";
+          statusBox.innerHTML = "<strong>Scan rejected — retake needed:</strong><br/>" + msgs.join("<br/>");
+          return;
+        }
+
+        lastData = { height: h, measurements: data.measurements };
+        const tbody = document.getElementById("chartBody");
+        tbody.innerHTML = "";
+        Object.entries(data.measurements).forEach(([k, v]) => {
+          const tr = document.createElement("tr");
+          const inches = (v.value_cm / 2.54).toFixed(1);
+          tr.innerHTML = `<td>${labelize(k)}</td><td class="num">${v.value_cm.toFixed(1)}</td><td class="num">${inches}</td>`;
+          tbody.appendChild(tr);
+        });
+        document.getElementById("metaLine").textContent = `Height: ${h} cm • Men's Shirt Profile (23 Metrics)`;
+        statusBox.style.display = "none";
+        resultCard.style.display = "block";
+      } catch (err) {
+        statusBox.className = "status err";
+        statusBox.textContent = "Network error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      if (!lastData) return;
+      const entries = Object.entries(lastData.measurements);
+      const canvas = document.createElement("canvas");
+      canvas.width = 720;
+      canvas.height = 170 + entries.length * 36;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#38bdf8"; ctx.font = "bold 28px system-ui"; ctx.fillText("FIXLY AI MEASUREMENT CHART", 40, 56);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "18px system-ui"; ctx.fillText(`Height: ${lastData.height} cm  |  Men's Shirt (23 Measurements)`, 40, 90);
+      ctx.strokeStyle = "#1e293b"; ctx.beginPath(); ctx.moveTo(40, 112); ctx.lineTo(680, 112); ctx.stroke();
+      entries.forEach(([k, v], i) => {
+        const y = 148 + i * 36;
+        ctx.fillStyle = "#f1f5f9"; ctx.font = "19px system-ui"; ctx.fillText(labelize(k), 40, y);
+        ctx.fillStyle = "#38bdf8"; ctx.font = "bold 19px system-ui";
+        ctx.fillText(`${v.value_cm.toFixed(1)} cm  (${(v.value_cm / 2.54).toFixed(1)} in)`, 460, y);
+      });
+      const a = document.createElement("a");
+      a.download = `fixly-measurements-${lastData.height}cm.png`;
+      a.href = canvas.toDataURL("image/png");
+      a.click();
+    });
+
+    document.getElementById("waBtn").addEventListener("click", () => {
+      if (!lastData) return;
+      const lines = [`*FIXLY AI Measurement Chart* (Height: ${lastData.height} cm)`];
+      Object.entries(lastData.measurements).forEach(([k, v]) => {
+        lines.push(`• ${labelize(k)}: *${v.value_cm.toFixed(1)} cm* (${(v.value_cm / 2.54).toFixed(1)} in)`);
+      });
+      window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+    });
+  </script>
+</body>
+</html>
