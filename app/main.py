@@ -233,15 +233,18 @@ async def measure(
 ) -> MeasurementResponse:
     protocol_result = validate_capture_protocol(parse_protocol(capture_protocol))
     front_bytes, side_bytes, back_bytes = await read_upload(front), await read_upload(side), await read_upload(back)
-    validation = ImageValidationResponse(
-        suitable=protocol_result.accepted,
-        images=[
-            validate_image(front_bytes, View.FRONT),
-            validate_image(side_bytes, View.SIDE),
-            validate_image(back_bytes, View.BACK),
-        ],
-        capture_protocol=protocol_result,
-    )
+    try:
+        validation = ImageValidationResponse(
+            suitable=protocol_result.accepted,
+            images=[
+                validate_image(front_bytes, View.FRONT),
+                validate_image(side_bytes, View.SIDE),
+                validate_image(back_bytes, View.BACK),
+            ],
+            capture_protocol=protocol_result,
+        )
+    except Exception as error:
+        raise HTTPException(status_code=500, detail=f"{type(error).__name__}: {error}") from error
     validation.suitable = protocol_result.accepted and all(result.accepted for result in validation.images)
     if not validation.suitable:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=validation.model_dump())
