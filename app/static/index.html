@@ -233,9 +233,10 @@
 
     document.getElementById("csvBtn").addEventListener("click", () => {
       if (!lastData) return;
-      const rows = [["metric", "ai_raw_cm", "tailor_tape_cm", "height_cm"]];
+      const sid = "S" + String(Date.now()).slice(-4);
+      const rows = [["subject_id", "measurement", "ai_cm", "tailor_cm"]];
       Object.entries(lastData.measurements).forEach(([k, v]) => {
-        rows.push([k, v.value_cm.toFixed(2), "", lastData.height]);
+        rows.push([sid, k, v.value_cm.toFixed(2), ""]);
       });
       const csv = rows.map((r) => r.join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv" });
