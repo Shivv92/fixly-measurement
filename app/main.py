@@ -1,3 +1,4 @@
+import gc
 """FastAPI entry point. Uploads remain in memory and are not written to disk."""
 
 import json
@@ -252,4 +253,5 @@ async def measure(
         measurements = provider.estimate(front_bytes, side_bytes, back_bytes, height_cm)
     except (RuntimeError, ValueError) as error:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
+    gc.collect()
     return MeasurementResponse(status="completed", measurements=measurements, validation=validation)
