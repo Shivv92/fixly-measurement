@@ -72,6 +72,7 @@
         <button id="saveBtn" class="btn-sec">Save Chart PNG</button>
         <button id="waBtn" class="btn-sec">Share on WhatsApp</button>
       </div>
+      <button id="csvBtn" class="btn-sec" style="width:100%;margin-top:8px;">Export Calibration CSV (For Tailor Testing)</button>
     </div>
   </div>
 
@@ -228,6 +229,20 @@
         lines.push(`• ${labelize(k)}: *${cm.toFixed(1)} cm* (${(cm / 2.54).toFixed(1)} in)`);
       });
       window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+    });
+
+    document.getElementById("csvBtn").addEventListener("click", () => {
+      if (!lastData) return;
+      const rows = [["metric", "ai_raw_cm", "tailor_tape_cm", "height_cm"]];
+      Object.entries(lastData.measurements).forEach(([k, v]) => {
+        rows.push([k, v.value_cm.toFixed(2), "", lastData.height]);
+      });
+      const csv = rows.map((r) => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.download = `fixly-calibration-${lastData.height}cm-${Date.now()}.csv`;
+      a.href = URL.createObjectURL(blob);
+      a.click();
     });
   </script>
 </body>
