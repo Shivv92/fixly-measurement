@@ -3,49 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Whiite Terrain — Bespoke Shirt Measurement</title>
+  <title>Whiite Terrain — Bespoke White Shirt Atelier</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f6f6f3;
-      --surface: rgba(255, 255, 255, 0.92);
-      --border: #e4e4de;
-      --border-strong: #c8c8c0;
-      --ink: #111111;
-      --muted: #666660;
-      --subtle: #96968e;
-      --err-bg: #fef2f2;
-      --err-border: #fecaca;
-      --err-text: #991b1b;
-      --info-bg: #f4f4f0;
-      --info-border: #d4d4cc;
-      --info-text: #222220;
+      --bg-top: #fdfcfa;
+      --bg-mid: #f5efe6;
+      --bg-bot: #ebe2d5;
+      --surface: rgba(255, 254, 251, 0.88);
+      --surface-pure: #ffffff;
+      --beige-soft: #f3ece2;
+      --beige-border: #e3d8c8;
+      --beige-strong: #cbbba6;
+      --accent: #9c8468;
+      --accent-dark: #5e4c3a;
+      --ink: #382e25;
+      --muted: #7a6c5d;
+      --subtle: #a89988;
+      --err-bg: #fdf2f2;
+      --err-border: #efcaca;
+      --err-text: #8c2d2d;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: radial-gradient(circle at 50% 0%, #ffffff 0%, #f4f4f0 60%, #ecece6 100%);
+      background: radial-gradient(circle at 50% 0%, var(--bg-top) 0%, var(--bg-mid) 58%, var(--bg-bot) 100%);
       color: var(--ink);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
-      padding: 26px 16px 48px;
+      padding: 28px 16px 52px;
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    /* Letter Portal Preloader */
+    /* Letter Portal Preloader (White & Beige) */
     #portalOverlay {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: #ffffff;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f5efe6 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s;
     }
     #portalOverlay.portal-open {
       opacity: 0;
@@ -53,15 +57,15 @@
       pointer-events: none;
     }
     .portal-ring {
-      width: 126px;
-      height: 126px;
+      width: 128px;
+      height: 128px;
       border-radius: 50%;
-      border: 1px solid #d4d4ce;
+      border: 1px solid var(--beige-strong);
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      animation: portalPulse 1.05s ease-out forwards;
+      animation: portalPulse 1s ease-out forwards;
       transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
     }
     .portal-ring::after {
@@ -69,14 +73,13 @@
       position: absolute;
       inset: 8px;
       border-radius: 50%;
-      border: 1px solid rgba(17, 17, 17, 0.14);
+      border: 1px solid rgba(156, 132, 104, 0.3);
     }
     .portal-letter {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 4.2rem;
-      font-weight: 600;
-      color: #111111;
-      letter-spacing: -2px;
+      font-weight: 500;
+      color: var(--ink);
       line-height: 1;
       opacity: 0;
       transform: scale(0.86);
@@ -84,13 +87,13 @@
       transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.55s ease;
     }
     .portal-caption {
-      margin-top: 22px;
-      font-size: 0.72rem;
-      letter-spacing: 0.38em;
+      margin-top: 20px;
+      font-size: 0.7rem;
+      letter-spacing: 0.42em;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--accent);
       opacity: 0;
-      animation: captionReveal 0.7s ease 0.4s forwards;
+      animation: captionReveal 0.7s ease 0.35s forwards;
       transition: opacity 0.4s ease;
     }
     #portalOverlay.portal-zoom .portal-ring { transform: scale(6.5); opacity: 0; }
@@ -110,61 +113,63 @@
       100% { opacity: 1; transform: translateY(0); }
     }
 
-    /* Main Layout */
+    /* Main Container */
     .wrap {
-      max-width: 540px;
+      max-width: 520px;
       margin: 0 auto;
       opacity: 0;
-      transform: translateY(14px);
-      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(16px);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .wrap.ready {
       opacity: 1;
       transform: translateY(0);
     }
 
+    /* Brand Header */
     .brand-header {
       text-align: center;
-      margin-bottom: 16px;
+      margin-bottom: 20px;
     }
     .brand-kicker {
-      font-size: 0.68rem;
-      letter-spacing: 0.32em;
+      font-size: 0.66rem;
+      letter-spacing: 0.34em;
       text-transform: uppercase;
-      color: var(--subtle);
+      color: var(--accent);
       margin-bottom: 6px;
+      font-weight: 500;
     }
     h1 {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 2.35rem;
-      font-weight: 600;
-      letter-spacing: 0.16em;
+      font-size: 2.5rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
       color: var(--ink);
-      line-height: 1.1;
+      line-height: 1.08;
     }
     .brand-rule {
-      width: 44px;
+      width: 48px;
       height: 1px;
-      background: var(--ink);
-      margin: 10px auto 8px;
-      opacity: 0.25;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      margin: 12px auto 10px;
     }
     .sub {
       color: var(--muted);
       font-size: 0.82rem;
-      line-height: 1.5;
+      font-weight: 300;
+      letter-spacing: 0.02em;
     }
 
-    /* Interactive Blowing White Shirt Stage */
+    /* Luxury Warm Beige Shirt Stage */
     .shirt-stage {
       position: relative;
       width: 100%;
-      height: 290px;
-      border-radius: 18px;
-      margin-bottom: 18px;
-      background: radial-gradient(circle at 50% 45%, #232325 0%, #141416 65%, #0c0c0e 100%);
-      border: 1px solid #d8d8d0;
-      box-shadow: 0 14px 34px rgba(17, 17, 17, 0.12);
+      height: 320px;
+      border-radius: 22px;
+      margin-bottom: 20px;
+      background: radial-gradient(circle at 50% 42%, #dfd3c3 0%, #cdbda8 62%, #bda991 100%);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 18px 42px rgba(94, 76, 58, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.55);
       overflow: hidden;
     }
     #shirtCanvas {
@@ -177,175 +182,314 @@
     #shirtCanvas:active { cursor: grabbing; }
     .shirt-hint {
       position: absolute;
-      bottom: 11px;
+      bottom: 13px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 0.66rem;
-      letter-spacing: 0.22em;
+      font-size: 0.62rem;
+      letter-spacing: 0.26em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.52);
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(94, 76, 58, 0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
       pointer-events: none;
       white-space: nowrap;
     }
 
+    /* Luxury Cards */
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(17, 17, 17, 0.04);
+      border: 1px solid var(--beige-border);
+      border-radius: 20px;
+      padding: 22px 20px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 34px rgba(94, 76, 58, 0.06);
     }
 
-    .guide-box {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--ink);
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      font-size: 0.8rem;
-      line-height: 1.6;
-      color: var(--muted);
+    /* Animated Height Selector */
+    .height-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
     }
-    .guide-title {
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink);
-      margin-bottom: 6px;
-    }
-    .guide-box b { color: var(--ink); font-weight: 600; }
-
     label {
-      display: block;
-      font-size: 0.74rem;
-      letter-spacing: 0.12em;
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: var(--muted);
-      margin-bottom: 8px;
       font-weight: 600;
+    }
+    .height-readout {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .height-big {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1;
+      transition: transform 0.15s ease;
+    }
+    .height-big.bump { transform: scale(1.08); }
+    .height-ft {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .ruler-wrap {
+      background: var(--beige-soft);
+      border: 1px solid var(--beige-border);
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      margin-bottom: 16px;
+    }
+    .height-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--beige-strong) 100%);
+      outline: none;
+      cursor: pointer;
+    }
+    .height-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--surface-pure);
+      border: 2px solid var(--accent-dark);
+      box-shadow: 0 3px 10px rgba(94, 76, 58, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .height-slider::-webkit-slider-thumb:active { transform: scale(1.18); }
+
+    .ruler-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 0.66rem;
+      color: var(--subtle);
+      letter-spacing: 0.04em;
+    }
+
+    .height-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(203, 187, 166, 0.45);
+    }
+    .height-input-row span {
+      font-size: 0.74rem;
+      color: var(--muted);
     }
     input[type="number"] {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: #ffffff;
+      width: 96px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--beige-strong);
+      background: var(--surface-pure);
       color: var(--ink);
-      font-size: 1rem;
+      font-size: 0.92rem;
       font-weight: 500;
+      text-align: center;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
     input[type="number"]:focus {
       outline: none;
-      border-color: var(--ink);
-      box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.06);
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 3px rgba(156, 132, 104, 0.16);
     }
 
+    /* Photo Upload Slots */
     .grid3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 6px;
     }
     .slot {
-      background: #fafaf8;
-      border: 1px dashed var(--border-strong);
-      border-radius: 12px;
-      padding: 12px 8px;
+      background: var(--surface-pure);
+      border: 1px dashed var(--beige-strong);
+      border-radius: 14px;
+      padding: 14px 8px;
       text-align: center;
       cursor: pointer;
       position: relative;
       overflow: hidden;
-      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .slot:hover {
-      border-color: var(--ink);
-      background: #ffffff;
-      transform: translateY(-1px);
+      border-color: var(--accent-dark);
+      background: var(--beige-soft);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(94, 76, 58, 0.08);
+    }
+    .slot.has-file {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--surface-pure);
     }
     .slot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-    .slot img { width: 100%; height: 92px; object-fit: cover; border-radius: 8px; display: none; margin-bottom: 6px; }
-    .slot span { font-size: 0.76rem; color: var(--ink); font-weight: 500; letter-spacing: 0.04em; }
+    .slot img {
+      width: 100%;
+      height: 88px;
+      object-fit: cover;
+      border-radius: 9px;
+      display: none;
+      margin-bottom: 6px;
+    }
+    .slot span {
+      font-size: 0.74rem;
+      color: var(--ink);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
 
+    /* Animated Shimmer Generate Button */
     .btn {
       width: 100%;
-      padding: 14px;
-      border: 1px solid var(--ink);
-      border-radius: 10px;
-      font-size: 0.86rem;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 0.8rem;
       font-weight: 600;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       cursor: pointer;
-      background: var(--ink);
-      color: #ffffff;
-      margin-top: 16px;
-      transition: background 0.2s, transform 0.15s;
+      background: linear-gradient(135deg, #6e5a45 0%, #524130 100%);
+      color: #fdfcfa;
+      margin-top: 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(82, 65, 48, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-    .btn:hover:not(:disabled) { background: #2b2b2b; transform: translateY(-1px); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+      transform: skewX(-20deg);
+      animation: btnSheen 3.4s infinite;
+    }
+    @keyframes btnSheen {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(82, 65, 48, 0.28);
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn:disabled::after { animation: none; }
+
+    /* Animated Loading Progress Bar */
+    .scan-progress {
+      display: none;
+      margin-top: 14px;
+      height: 3px;
+      width: 100%;
+      background: var(--beige-border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .scan-progress.active { display: block; }
+    .scan-bar {
+      height: 100%;
+      width: 38%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      border-radius: 999px;
+      animation: scanSlide 1.3s ease-in-out infinite;
+    }
+    @keyframes scanSlide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(300%); }
+    }
+
+    .status {
+      font-size: 0.82rem;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      display: none;
+      line-height: 1.5;
+    }
+    .status.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
+    .status.info { display: block; background: var(--beige-soft); border: 1px solid var(--beige-border); color: var(--ink); }
+
+    /* Results Card */
+    .chart-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .fit-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 14px 0 8px; }
+    .fit-btn {
+      padding: 9px 4px;
+      border-radius: 9px;
+      border: 1px solid var(--beige-border);
+      background: var(--beige-soft);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .fit-btn.active {
+      background: var(--accent-dark);
+      color: #ffffff;
+      border-color: var(--accent-dark);
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid var(--beige-border); text-align: left; }
+    th { color: var(--subtle); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 600; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
 
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
     .btn-sec {
       padding: 11px 10px;
       border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: #ffffff;
+      border: 1px solid var(--beige-strong);
+      background: var(--surface-pure);
       color: var(--ink);
       font-weight: 500;
       cursor: pointer;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       letter-spacing: 0.04em;
-      transition: border-color 0.2s, background 0.2s;
-    }
-    .btn-sec:hover { border-color: var(--ink); background: #f5f5f2; }
-
-    .fit-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 8px; }
-    .fit-btn {
-      padding: 8px 4px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fafaf8;
-      color: var(--muted);
-      font-size: 0.75rem;
-      font-weight: 500;
-      cursor: pointer;
       transition: all 0.2s;
     }
-    .fit-btn.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
-
-    .status { font-size: 0.84rem; margin-top: 14px; padding: 11px 13px; border-radius: 10px; display: none; line-height: 1.5; }
-    .status.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
-    .status.info { display: block; background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info-text); }
-
-    .chart-title {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: 1.45rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      margin-bottom: 2px;
-    }
-
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
-    th, td { padding: 9px 6px; border-bottom: 1px solid #ecece8; text-align: left; }
-    th { color: var(--subtle); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
-    td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+    .btn-sec:hover { border-color: var(--accent-dark); background: var(--beige-soft); }
 
     #resultCard { display: none; }
 
     .powered-footer {
       text-align: center;
-      margin-top: 26px;
-      font-size: 0.68rem;
-      letter-spacing: 0.26em;
+      margin-top: 28px;
+      font-size: 0.64rem;
+      letter-spacing: 0.3em;
       text-transform: uppercase;
       color: var(--subtle);
     }
-    .powered-footer span { color: var(--ink); font-weight: 600; }
+    .powered-footer span { color: var(--accent-dark); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -365,31 +509,41 @@
       <p class="sub">Pure white tailored shirts, measured with studio precision.</p>
     </header>
 
-    <!-- Interactive Flowing White Shirt Particle Canvas -->
+    <!-- Interactive Flowing White Shirt Particle Stage -->
     <div class="shirt-stage">
       <canvas id="shirtCanvas"></canvas>
       <div class="shirt-hint">Touch &amp; drag shirt to scatter</div>
     </div>
 
-    <div id="captureGuide" class="guide-box">
-      <div class="guide-title">Accuracy Checklist (No Wall Marker)</div>
-      <div>1. <b>Exact Height:</b> Measure height once—do not guess.</div>
-      <div>2. <b>A-Pose:</b> Hold arms 15–20° away from waist/hips.</div>
-      <div>3. <b>Camera:</b> Hold phone at waist height (~1 m), ~2.5 m away.</div>
-      <div>4. <b>Clothing:</b> Fitted T-shirt/shirt only (no loose layers).</div>
-    </div>
-
     <div class="card">
-      <label for="height">Customer Height (cm)</label>
-      <input id="height" type="number" step="0.5" min="100" max="230" value="175" placeholder="e.g. 175" />
+      <div class="height-header">
+        <label for="height">Customer Height</label>
+        <div class="height-readout">
+          <span class="height-big" id="heightDisplay">175</span>
+          <span style="font-size:0.78rem;color:var(--muted);">cm</span>
+          <span class="height-ft" id="heightFt">(5' 9")</span>
+        </div>
+      </div>
+
+      <div class="ruler-wrap">
+        <input id="heightSlider" class="height-slider" type="range" min="140" max="210" step="0.5" value="175" />
+        <div class="ruler-ticks">
+          <span>140</span><span>155</span><span>170</span><span>185</span><span>200</span><span>210 cm</span>
+        </div>
+        <div class="height-input-row">
+          <span>Exact height (cm)</span>
+          <input id="height" type="number" step="0.5" min="100" max="230" value="175" placeholder="175" />
+        </div>
+      </div>
 
       <div class="grid3">
-        <div class="slot"><img id="prevFront" /><span>+ Front</span><input id="front" type="file" accept="image/*" capture="environment" /></div>
-        <div class="slot"><img id="prevSide" /><span>+ Side (90°)</span><input id="side" type="file" accept="image/*" capture="environment" /></div>
-        <div class="slot"><img id="prevBack" /><span>+ Back</span><input id="back" type="file" accept="image/*" capture="environment" /></div>
+        <div class="slot" id="slotFront"><img id="prevFront" /><span>+ Front</span><input id="front" type="file" accept="image/*" capture="environment" /></div>
+        <div class="slot" id="slotSide"><img id="prevSide" /><span>+ Side (90°)</span><input id="side" type="file" accept="image/*" capture="environment" /></div>
+        <div class="slot" id="slotBack"><img id="prevBack" /><span>+ Back</span><input id="back" type="file" accept="image/*" capture="environment" /></div>
       </div>
 
       <button id="runBtn" class="btn">Generate 23 Measurements</button>
+      <div id="scanProgress" class="scan-progress"><div class="scan-bar"></div></div>
       <div id="statusBox" class="status"></div>
     </div>
 
@@ -421,136 +575,211 @@
     (function initPortal() {
       const overlay = document.getElementById("portalOverlay");
       const wrap = document.getElementById("appWrap");
-      setTimeout(() => overlay.classList.add("portal-zoom"), 1050);
+      setTimeout(() => overlay.classList.add("portal-zoom"), 1000);
       setTimeout(() => {
         overlay.classList.add("portal-open");
         wrap.classList.add("ready");
-      }, 1550);
+      }, 1500);
     })();
 
-    /* --- 2. Interactive Blowing White Shirt Particle Engine --- */
+    /* --- 2. Animated Height Ruler Sync --- */
+    (function initHeightRuler() {
+      const numInput = document.getElementById("height");
+      const slider = document.getElementById("heightSlider");
+      const display = document.getElementById("heightDisplay");
+      const ftDisplay = document.getElementById("heightFt");
+
+      function updateHeightUI(val) {
+        const cm = parseFloat(val);
+        if (isNaN(cm)) return;
+        display.textContent = Number.isInteger(cm) ? cm : cm.toFixed(1);
+        display.classList.remove("bump");
+        void display.offsetWidth;
+        display.classList.add("bump");
+        const totalIn = cm / 2.54;
+        const ft = Math.floor(totalIn / 12);
+        const inch = Math.round(totalIn % 12);
+        ftDisplay.textContent = `(${ft}' ${inch === 12 ? 0 : inch}")`;
+      }
+
+      slider.addEventListener("input", (e) => {
+        numInput.value = e.target.value;
+        updateHeightUI(e.target.value);
+      });
+      numInput.addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v)) {
+          slider.value = Math.min(210, Math.max(140, v));
+          updateHeightUI(v);
+        }
+      });
+      updateHeightUI(numInput.value);
+    })();
+
+    /* --- 3. Proper Tailored White Shirt Particle Engine --- */
     (function initWhiteShirtParticles() {
       const canvas = document.getElementById("shirtCanvas");
       const ctx = canvas.getContext("2d");
       let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
       let particles = [];
-      const pointer = { x: -999, y: -999, active: false, radius: 56 };
+      const pointer = { x: -999, y: -999, active: false, radius: 52 };
 
       function buildShirtParticles() {
         const rect = canvas.getBoundingClientRect();
         w = Math.max(300, Math.floor(rect.width));
-        h = Math.max(240, Math.floor(rect.height));
+        h = Math.max(260, Math.floor(rect.height));
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Draw crisp tailored white dress shirt on offscreen canvas
         const off = document.createElement("canvas");
         off.width = w;
         off.height = h;
         const octx = off.getContext("2d");
 
         const cx = w * 0.5;
-        const cy = h * 0.48;
-        const s = Math.min(w, h) / 260;
+        const cy = h * 0.49;
+        const s = Math.min(w, h) / 250;
 
         octx.save();
         octx.translate(cx, cy);
         octx.scale(s, s);
 
-        // Main shirt body + sleeves silhouette
-        const grad = octx.createLinearGradient(-110, -100, 110, 100);
-        grad.addColorStop(0, "#ffffff");
-        grad.addColorStop(0.5, "#f2f2ee");
-        grad.addColorStop(1, "#dcdcd6");
-        octx.fillStyle = grad;
+        // 1. Left & Right Long Sleeves with natural drape
+        const sleeveGrad = octx.createLinearGradient(-115, -60, 115, 60);
+        sleeveGrad.addColorStop(0, "#f2ede6");
+        sleeveGrad.addColorStop(0.5, "#ffffff");
+        sleeveGrad.addColorStop(1, "#ebe4da");
+        octx.fillStyle = sleeveGrad;
+
+        // Left sleeve
+        octx.beginPath();
+        octx.moveTo(-54, -76);
+        octx.quadraticCurveTo(-86, -68, -112, 48);
+        octx.lineTo(-86, 54);
+        octx.quadraticCurveTo(-66, -12, -48, -26);
+        octx.closePath();
+        octx.fill();
+
+        // Right sleeve
+        octx.beginPath();
+        octx.moveTo(54, -76);
+        octx.quadraticCurveTo(86, -68, 112, 48);
+        octx.lineTo(86, 54);
+        octx.quadraticCurveTo(66, -12, 48, -26);
+        octx.closePath();
+        octx.fill();
+
+        // Crisp cuffs
+        octx.fillStyle = "#ffffff";
+        octx.strokeStyle = "#d5c9ba";
+        octx.lineWidth = 1.5;
+        octx.beginPath();
+        octx.moveTo(-113, 46); octx.lineTo(-85, 53); octx.lineTo(-88, 66); octx.lineTo(-116, 59); octx.closePath();
+        octx.fill(); octx.stroke();
+        octx.beginPath();
+        octx.moveTo(113, 46); octx.lineTo(85, 53); octx.lineTo(88, 66); octx.lineTo(116, 59); octx.closePath();
+        octx.fill(); octx.stroke();
+
+        // 2. Main Tailored Torso (with 3D cotton highlight/shadow folds)
+        const bodyGrad = octx.createLinearGradient(-58, -80, 58, 95);
+        bodyGrad.addColorStop(0, "#f7f4ef");
+        bodyGrad.addColorStop(0.32, "#ffffff");
+        bodyGrad.addColorStop(0.5, "#faf8f4");
+        bodyGrad.addColorStop(0.72, "#ffffff");
+        bodyGrad.addColorStop(1, "#ece5db");
+        octx.fillStyle = bodyGrad;
 
         octx.beginPath();
-        // Collar neck opening
         octx.moveTo(-24, -88);
         octx.lineTo(24, -88);
-        // Right shoulder & long sleeve
-        octx.lineTo(66, -72);
-        octx.lineTo(116, 46);
-        octx.lineTo(90, 56);
-        octx.lineTo(54, -22);
-        // Right torso (tailored slim taper)
-        octx.quadraticCurveTo(50, 32, 54, 88);
-        // Curved shirt hem
-        octx.quadraticCurveTo(0, 102, -54, 88);
-        // Left torso
-        octx.quadraticCurveTo(-50, 32, -54, -22);
-        // Left sleeve & shoulder
-        octx.lineTo(-90, 56);
-        octx.lineTo(-116, 46);
-        octx.lineTo(-66, -72);
+        octx.lineTo(56, -75);
+        octx.quadraticCurveTo(49, 10, 53, 86);
+        octx.quadraticCurveTo(0, 100, -53, 86);
+        octx.quadraticCurveTo(-49, 10, -56, -75);
         octx.closePath();
         octx.fill();
 
-        // Crisp folded collar flaps
+        // Subtle inner collar stand shadow
+        octx.fillStyle = "#d8cdbf";
+        octx.beginPath();
+        octx.ellipse(0, -86, 22, 7, 0, 0, Math.PI * 2);
+        octx.fill();
+
+        // Tailored Spread Collar Flaps
         octx.fillStyle = "#ffffff";
-        octx.strokeStyle = "#b8b8b0";
-        octx.lineWidth = 2;
+        octx.strokeStyle = "#cfc2b1";
+        octx.lineWidth = 1.6;
+        // Left collar
         octx.beginPath();
-        octx.moveTo(-25, -90);
-        octx.lineTo(-34, -64);
-        octx.lineTo(-4, -56);
-        octx.lineTo(-16, -88);
+        octx.moveTo(-23, -89);
+        octx.lineTo(-36, -64);
+        octx.lineTo(-3, -55);
+        octx.lineTo(-15, -83);
         octx.closePath();
-        octx.fill();
-        octx.stroke();
-
+        octx.fill(); octx.stroke();
+        // Right collar
         octx.beginPath();
-        octx.moveTo(25, -90);
-        octx.lineTo(34, -64);
-        octx.lineTo(4, -56);
-        octx.lineTo(16, -88);
+        octx.moveTo(23, -89);
+        octx.lineTo(36, -64);
+        octx.lineTo(3, -55);
+        octx.lineTo(15, -83);
         octx.closePath();
-        octx.fill();
-        octx.stroke();
+        octx.fill(); octx.stroke();
 
-        // Center placket line
-        octx.strokeStyle = "#c8c8c0";
-        octx.lineWidth = 2.5;
-        octx.beginPath();
-        octx.moveTo(0, -56);
-        octx.lineTo(0, 92);
-        octx.stroke();
+        // Center Placket & Mother-of-Pearl Buttons
+        octx.fillStyle = "#faf7f2";
+        octx.fillRect(-4.5, -56, 9, 148);
+        octx.strokeStyle = "#dfd4c6";
+        octx.lineWidth = 1;
+        octx.strokeRect(-4.5, -56, 9, 148);
 
-        // Buttons
-        octx.fillStyle = "#9e9e96";
+        octx.fillStyle = "#c9bba9";
         for (let by = -42; by <= 74; by += 28) {
           octx.beginPath();
-          octx.arc(0, by, 3, 0, Math.PI * 2);
+          octx.arc(0, by, 2.5, 0, Math.PI * 2);
           octx.fill();
         }
 
+        // Left chest tailored pocket
+        octx.strokeStyle = "#dcd1c2";
+        octx.lineWidth = 1.3;
+        octx.beginPath();
+        octx.moveTo(16, -24);
+        octx.lineTo(40, -24);
+        octx.lineTo(40, 2);
+        octx.lineTo(28, 9);
+        octx.lineTo(16, 2);
+        octx.closePath();
+        octx.stroke();
+
         octx.restore();
 
-        // Sample pixels into particles
+        // Sample dense fine organic particles (no blocky grid look)
         const imgData = octx.getImageData(0, 0, w, h).data;
         particles = [];
-        const step = 4;
+        const step = 3;
         for (let y = 0; y < h; y += step) {
           for (let x = 0; x < w; x += step) {
             const idx = (y * w + x) * 4;
-            const alpha = imgData[idx + 3];
-            if (alpha > 120) {
+            if (imgData[idx + 3] > 140) {
               const r = imgData[idx];
               const g = imgData[idx + 1];
               const b = imgData[idx + 2];
-              const normY = Math.max(0, (y - (cy - 90 * s)) / (190 * s));
+              const jx = (Math.random() - 0.5) * 1.4;
+              const jy = (Math.random() - 0.5) * 1.4;
+              const normY = Math.max(0, (y - (cy - 90 * s)) / (195 * s));
               particles.push({
-                baseX: x,
-                baseY: y,
-                x: x + (Math.random() - 0.5) * 6,
-                y: y + (Math.random() - 0.5) * 6,
+                baseX: x + jx,
+                baseY: y + jy,
+                x: x + jx,
+                y: y + jy,
                 vx: 0,
                 vy: 0,
                 color: `rgb(${r},${g},${b})`,
-                size: 1.55 + Math.random() * 0.65,
-                flex: 0.25 + normY * 1.15, // hem & sleeves blow more than collar
-                phase: x * 0.03 + y * 0.02
+                size: 1.85 + Math.random() * 0.55,
+                flex: 0.2 + normY * 1.2,
+                phase: x * 0.028 + y * 0.018
               });
             }
           }
@@ -581,29 +810,25 @@
 
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
-
-          // Gentle wind ripple across the white shirt
-          const windX = Math.sin(time + p.phase) * 3.8 * p.flex;
-          const windY = Math.cos(time * 0.8 + p.phase) * 1.6 * p.flex;
+          const windX = Math.sin(time + p.phase) * 3.6 * p.flex;
+          const windY = Math.cos(time * 0.85 + p.phase) * 1.5 * p.flex;
           const tx = p.baseX + windX;
           const ty = p.baseY + windY;
 
-          // Scatter particles away from finger/cursor
           if (pointer.active) {
             const dx = p.x - pointer.x;
             const dy = p.y - pointer.y;
             const dist = Math.hypot(dx, dy);
             if (dist < pointer.radius && dist > 0.1) {
               const force = (pointer.radius - dist) / pointer.radius;
-              const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.5;
-              p.vx += Math.cos(angle) * force * 9.5;
-              p.vy += Math.sin(angle) * force * 9.5;
+              const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.45;
+              p.vx += Math.cos(angle) * force * 8.8;
+              p.vy += Math.sin(angle) * force * 8.8;
             }
           }
 
-          // Smooth spring return when finger is removed
-          p.vx += (tx - p.x) * 0.085;
-          p.vy += (ty - p.y) * 0.085;
+          p.vx += (tx - p.x) * 0.09;
+          p.vy += (ty - p.y) * 0.09;
           p.vx *= 0.82;
           p.vy *= 0.82;
           p.x += p.vx;
@@ -612,7 +837,6 @@
           ctx.fillStyle = p.color;
           ctx.fillRect(p.x, p.y, p.size, p.size);
         }
-
         requestAnimationFrame(animate);
       }
 
@@ -621,7 +845,7 @@
       requestAnimationFrame(animate);
     })();
 
-    /* --- 3. Measurement Logic (Preserved) --- */
+    /* --- 4. Measurement Logic (Preserved) --- */
     const EASE = {
       body: {},
       slim:    { neck_circumference:1.5, chest_circumference:8, upper_chest:7, waist_circumference:7, stomach_circumference:7, hip_circumference:7, bicep_circumference:4, upper_arm_circumference:4, forearm_circumference:3, wrist_circumference:3.5, armhole_circumference:3 },
@@ -632,18 +856,19 @@
     let currentFit = "body";
     let lastData = null;
 
-    const bindPreview = (id, prevId) => {
+    const bindPreview = (id, prevId, slotId) => {
       document.getElementById(id).addEventListener("change", (e) => {
         const f = e.target.files[0];
         if (!f) return;
         const img = document.getElementById(prevId);
         img.src = URL.createObjectURL(f);
         img.style.display = "block";
+        document.getElementById(slotId).classList.add("has-file");
       });
     };
-    bindPreview("front", "prevFront");
-    bindPreview("side", "prevSide");
-    bindPreview("back", "prevBack");
+    bindPreview("front", "prevFront", "slotFront");
+    bindPreview("side", "prevSide", "slotSide");
+    bindPreview("back", "prevBack", "slotBack");
 
     const labelize = (k) => k.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
     const adjustedCm = (k, raw) => raw + (EASE[currentFit][k] || 0);
@@ -672,6 +897,7 @@
 
     document.getElementById("runBtn").addEventListener("click", async () => {
       const statusBox = document.getElementById("statusBox");
+      const progress = document.getElementById("scanProgress");
       const resultCard = document.getElementById("resultCard");
       const btn = document.getElementById("runBtn");
       const h = document.getElementById("height").value;
@@ -687,8 +913,9 @@
 
       btn.disabled = true;
       resultCard.style.display = "none";
+      progress.classList.add("active");
       statusBox.className = "status info";
-      statusBox.textContent = "Analyzing 3 views and calculating 23 tailored measurements...";
+      statusBox.textContent = "Crafting your bespoke 23-point measurement profile...";
 
       const resizeImage = (file, maxDim = 1280) => new Promise((resolve, reject) => {
         const img = new Image();
@@ -734,11 +961,13 @@
         renderChart();
         statusBox.style.display = "none";
         resultCard.style.display = "block";
+        resultCard.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) {
         statusBox.className = "status err";
         statusBox.textContent = "Network error: " + err.message;
       } finally {
         btn.disabled = false;
+        progress.classList.remove("active");
       }
     });
 
@@ -749,18 +978,18 @@
       canvas.width = 720;
       canvas.height = 200 + entries.length * 36;
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#111111"; ctx.font = "600 30px Georgia, serif"; ctx.fillText("WHIITE TERRAIN", 40, 56);
-      ctx.fillStyle = "#666660"; ctx.font = "16px system-ui"; ctx.fillText(`Bespoke Shirt Chart  |  Height: ${lastData.height} cm  |  ${FIT_LABELS[currentFit]}`, 40, 88);
-      ctx.strokeStyle = "#e4e4e0"; ctx.beginPath(); ctx.moveTo(40, 110); ctx.lineTo(680, 110); ctx.stroke();
+      ctx.fillStyle = "#fdfcfa"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#382e25"; ctx.font = "600 30px Georgia, serif"; ctx.fillText("WHIITE TERRAIN", 40, 56);
+      ctx.fillStyle = "#7a6c5d"; ctx.font = "16px system-ui"; ctx.fillText(`Bespoke White Shirt Chart  |  Height: ${lastData.height} cm  |  ${FIT_LABELS[currentFit]}`, 40, 88);
+      ctx.strokeStyle = "#e3d8c8"; ctx.beginPath(); ctx.moveTo(40, 110); ctx.lineTo(680, 110); ctx.stroke();
       entries.forEach(([k, v], i) => {
         const cm = adjustedCm(k, v.value_cm);
         const y = 146 + i * 36;
-        ctx.fillStyle = "#333330"; ctx.font = "18px system-ui"; ctx.fillText(labelize(k), 40, y);
-        ctx.fillStyle = "#111111"; ctx.font = "600 18px system-ui";
+        ctx.fillStyle = "#5e4c3a"; ctx.font = "18px system-ui"; ctx.fillText(labelize(k), 40, y);
+        ctx.fillStyle = "#382e25"; ctx.font = "600 18px system-ui";
         ctx.fillText(`${cm.toFixed(1)} cm  (${(cm / 2.54).toFixed(1)} in)`, 460, y);
       });
-      ctx.fillStyle = "#9a9a92"; ctx.font = "13px system-ui";
+      ctx.fillStyle = "#a89988"; ctx.font = "13px system-ui";
       ctx.fillText("POWERED BY FIXLY", 40, canvas.height - 24);
       const a = document.createElement("a");
       a.download = `whiite-terrain-${currentFit}-${lastData.height}cm.png`;
@@ -770,7 +999,7 @@
 
     document.getElementById("waBtn").addEventListener("click", () => {
       if (!lastData) return;
-      const lines = [`*WHIITE TERRAIN — Measurement Chart*`, `Height: ${lastData.height} cm | Fit: ${FIT_LABELS[currentFit]}`];
+      const lines = [`*WHIITE TERRAIN — Bespoke Measurement Chart*`, `Height: ${lastData.height} cm | Fit: ${FIT_LABELS[currentFit]}`];
       Object.entries(lastData.measurements).forEach(([k, v]) => {
         const cm = adjustedCm(k, v.value_cm);
         lines.push(`• ${labelize(k)}: *${cm.toFixed(1)} cm* (${(cm / 2.54).toFixed(1)} in)`);
