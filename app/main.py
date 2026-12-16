@@ -11,7 +11,9 @@ from app.models import CaptureProtocol, ImageValidationResponse, MeasurementResp
 from app.services.accuracy_validation import calculate_accuracy
 from app.services.camera_calibration import calibrate_checkerboard
 from app.services.capture_protocol import validate_capture_protocol
-from app.services.image_validation import validate_image
+from app.services.image_validation import decode_image, validate_image
+from app.services.aruco_scale import detect_aruco_cm_per_px
+from app.services.pose_service import analyze_pose
 from app.services.marker_scale import (
     detect_apriltag,
     detect_aruco,
@@ -250,7 +252,21 @@ async def measure(
     if not validation.suitable:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=validation.model_dump())
     try:
-        measurements = provider.estimate(front_bytes, side_bytes, back_bytes, height_cm)
+        front_img = decode_image(front_bytes).image
+        side_img = decode_image(side_bytes).image
+        back_img = decode_image(back_bytes).image
+        aruco_scales = (
+            detect_aruco_cm_per_px(front_img),
+            detect_aruco_cm_per_px(side_img),
+            detect_aruco_cm_per_px(back_img),
+        )
+        measurements, _ = provider.estimate_from_poses(
+            analyze_pose(front_img),
+            analyze_pose(side_img),
+            analyze_pose(back_img),
+            height_cm,
+            aruco_scales=aruco_scales,
+        )
     except (RuntimeError, ValueError) as error:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
     gc.collect()
