@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fixly AI Body Measurement</title>
   <style>
-    :root { --bg:#090d16; --card:rgba(19,27,46,0.85); --border:rgba(99,179,237,0.22); --accent:#38bdf8; --accent2:#818cf8; --text:#f1f5f9; --muted:#94a3b8; --ok:#22c55e; --err:#ef4444; }
+    :root { --bg:#090d16; --card:rgba(19,27,46,0.85); --border:rgba(99,179,237,0.22); --accent:#38bdf8; --accent2:#818cf8; --text:#f1f5f9; --muted:#94a3b8; --err:#ef4444; }
     * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
     body { background:radial-gradient(circle at top,#131e36,#090d16 65%); color:var(--text); min-height:100vh; padding:18px 14px 40px; }
     .wrap { max-width:520px; margin:0 auto; }
@@ -23,10 +23,13 @@
     .btn:disabled { opacity:0.5; cursor:not-allowed; }
     .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
     .btn-sec { padding:11px; border-radius:10px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-weight:600; cursor:pointer; font-size:0.9rem; }
+    .fit-bar { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:10px 0 6px; }
+    .fit-btn { padding:8px 4px; border-radius:8px; border:1px solid var(--border); background:#0f172a; color:var(--muted); font-size:0.78rem; font-weight:600; cursor:pointer; }
+    .fit-btn.active { background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#090d16; border-color:transparent; }
     .status { font-size:0.88rem; margin-top:12px; padding:10px 12px; border-radius:10px; display:none; line-height:1.45; }
     .status.err { display:block; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.4); color:#fecaca; }
     .status.info { display:block; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); color:#bae6fd; }
-    table { width:100%; border-collapse:collapse; margin-top:10px; font-size:0.88rem; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; font-size:0.88rem; }
     th,td { padding:8px 6px; border-bottom:1px solid rgba(148,163,184,0.14); text-align:left; }
     th { color:var(--muted); font-size:0.78rem; text-transform:uppercase; }
     td.num { text-align:right; font-variant-numeric:tabular-nums; font-weight:600; color:var(--accent); }
@@ -54,7 +57,13 @@
 
     <div id="resultCard" class="card">
       <h2 style="font-size:1.1rem;margin-bottom:4px;">Digital Measurement Chart</h2>
-      <p id="metaLine" style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;"></p>
+      <p id="metaLine" style="font-size:0.8rem;color:var(--muted);"></p>
+      <div class="fit-bar">
+        <button class="fit-btn active" data-fit="body">Body</button>
+        <button class="fit-btn" data-fit="slim">Slim Fit</button>
+        <button class="fit-btn" data-fit="regular">Regular</button>
+        <button class="fit-btn" data-fit="relaxed">Relaxed</button>
+      </div>
       <table>
         <thead><tr><th>Measurement</th><th style="text-align:right;">cm</th><th style="text-align:right;">in</th></tr></thead>
         <tbody id="chartBody"></tbody>
@@ -67,6 +76,16 @@
   </div>
 
   <script>
+    const EASE = {
+      body: {},
+      slim:    { neck_circumference:1.5, chest_circumference:8, upper_chest:7, waist_circumference:7, stomach_circumference:7, hip_circumference:7, bicep_circumference:4, upper_arm_circumference:4, forearm_circumference:3, wrist_circumference:3.5, armhole_circumference:3 },
+      regular: { neck_circumference:2.0, chest_circumference:12, upper_chest:10, waist_circumference:11, stomach_circumference:11, hip_circumference:10, bicep_circumference:6, upper_arm_circumference:6, forearm_circumference:4.5, wrist_circumference:4.5, armhole_circumference:4.5 },
+      relaxed: { neck_circumference:2.5, chest_circumference:16, upper_chest:14, waist_circumference:15, stomach_circumference:15, hip_circumference:14, bicep_circumference:8, upper_arm_circumference:8, forearm_circumference:6, wrist_circumference:5.0, armhole_circumference:6 }
+    };
+    const FIT_LABELS = { body:"Raw Body", slim:"Slim Fit Cut", regular:"Regular Fit Cut", relaxed:"Relaxed Fit Cut" };
+    let currentFit = "body";
+    let lastData = null;
+
     const bindPreview = (id, prevId) => {
       document.getElementById(id).addEventListener("change", (e) => {
         const f = e.target.files[0];
@@ -81,7 +100,29 @@
     bindPreview("back", "prevBack");
 
     const labelize = (k) => k.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-    let lastData = null;
+    const adjustedCm = (k, raw) => raw + (EASE[currentFit][k] || 0);
+
+    function renderChart() {
+      if (!lastData) return;
+      const tbody = document.getElementById("chartBody");
+      tbody.innerHTML = "";
+      Object.entries(lastData.measurements).forEach(([k, v]) => {
+        const cm = adjustedCm(k, v.value_cm);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${labelize(k)}</td><td class="num">${cm.toFixed(1)}</td><td class="num">${(cm / 2.54).toFixed(1)}</td>`;
+        tbody.appendChild(tr);
+      });
+      document.getElementById("metaLine").textContent = `Height: ${lastData.height} cm • ${FIT_LABELS[currentFit]} (23 Metrics)`;
+    }
+
+    document.querySelectorAll(".fit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".fit-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFit = btn.dataset.fit;
+        renderChart();
+      });
+    });
 
     document.getElementById("runBtn").addEventListener("click", async () => {
       const statusBox = document.getElementById("statusBox");
@@ -111,7 +152,9 @@
 
       try {
         const res = await fetch("/measure", { method: "POST", body: form });
-        const rawText = await res.text(); let data; try { data = JSON.parse(rawText); } catch { data = { detail: `HTTP ${res.status}: ${rawText.slice(0, 300)}` }; }
+        const rawText = await res.text();
+        let data;
+        try { data = JSON.parse(rawText); } catch { data = { detail: `HTTP ${res.status}: ${rawText.slice(0, 300)}` }; }
         if (!res.ok) {
           const msgs = [];
           if (data.detail && data.detail.images) {
@@ -127,15 +170,7 @@
         }
 
         lastData = { height: h, measurements: data.measurements };
-        const tbody = document.getElementById("chartBody");
-        tbody.innerHTML = "";
-        Object.entries(data.measurements).forEach(([k, v]) => {
-          const tr = document.createElement("tr");
-          const inches = (v.value_cm / 2.54).toFixed(1);
-          tr.innerHTML = `<td>${labelize(k)}</td><td class="num">${v.value_cm.toFixed(1)}</td><td class="num">${inches}</td>`;
-          tbody.appendChild(tr);
-        });
-        document.getElementById("metaLine").textContent = `Height: ${h} cm • Men's Shirt Profile (23 Metrics)`;
+        renderChart();
         statusBox.style.display = "none";
         resultCard.style.display = "block";
       } catch (err) {
@@ -155,25 +190,27 @@
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#38bdf8"; ctx.font = "bold 28px system-ui"; ctx.fillText("FIXLY AI MEASUREMENT CHART", 40, 56);
-      ctx.fillStyle = "#94a3b8"; ctx.font = "18px system-ui"; ctx.fillText(`Height: ${lastData.height} cm  |  Men's Shirt (23 Measurements)`, 40, 90);
+      ctx.fillStyle = "#94a3b8"; ctx.font = "18px system-ui"; ctx.fillText(`Height: ${lastData.height} cm  |  ${FIT_LABELS[currentFit]} (23 Metrics)`, 40, 90);
       ctx.strokeStyle = "#1e293b"; ctx.beginPath(); ctx.moveTo(40, 112); ctx.lineTo(680, 112); ctx.stroke();
       entries.forEach(([k, v], i) => {
+        const cm = adjustedCm(k, v.value_cm);
         const y = 148 + i * 36;
         ctx.fillStyle = "#f1f5f9"; ctx.font = "19px system-ui"; ctx.fillText(labelize(k), 40, y);
         ctx.fillStyle = "#38bdf8"; ctx.font = "bold 19px system-ui";
-        ctx.fillText(`${v.value_cm.toFixed(1)} cm  (${(v.value_cm / 2.54).toFixed(1)} in)`, 460, y);
+        ctx.fillText(`${cm.toFixed(1)} cm  (${(cm / 2.54).toFixed(1)} in)`, 460, y);
       });
       const a = document.createElement("a");
-      a.download = `fixly-measurements-${lastData.height}cm.png`;
+      a.download = `fixly-${currentFit}-${lastData.height}cm.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
     });
 
     document.getElementById("waBtn").addEventListener("click", () => {
       if (!lastData) return;
-      const lines = [`*FIXLY AI Measurement Chart* (Height: ${lastData.height} cm)`];
+      const lines = [`*FIXLY AI Measurement Chart*`, `Height: ${lastData.height} cm | Fit: ${FIT_LABELS[currentFit]}`];
       Object.entries(lastData.measurements).forEach(([k, v]) => {
-        lines.push(`• ${labelize(k)}: *${v.value_cm.toFixed(1)} cm* (${(v.value_cm / 2.54).toFixed(1)} in)`);
+        const cm = adjustedCm(k, v.value_cm);
+        lines.push(`• ${labelize(k)}: *${cm.toFixed(1)} cm* (${(cm / 2.54).toFixed(1)} in)`);
       });
       window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
     });
