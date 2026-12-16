@@ -1,0 +1,8 @@
+subject_id,measurement,ai_cm,tailor_cm
+S001,neck_circumference,,
+S001,shoulder_width,,
+S001,chest_circumference,,
+S001,waist_circumference,,
+S001,hip_circumference,,
+S001,sleeve_length,,
+S001,shirt_length,,
