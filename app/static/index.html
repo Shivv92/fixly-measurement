@@ -144,11 +144,26 @@
       statusBox.className = "status info";
       statusBox.textContent = "Analyzing 3 views with MediaPipe & calculating 23 measurements...";
 
+      const resizeImage = (file, maxDim = 1280) => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          canvas.toBlob((blob) => blob ? resolve(new File([blob], file.name, { type: "image/jpeg" })) : reject(new Error("Resize failed")), "image/jpeg", 0.88);
+        };
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      });
+
       const form = new FormData();
       form.append("height_cm", h);
-      form.append("front", front);
-      form.append("side", side);
-      form.append("back", back);
+      form.append("front", await resizeImage(front));
+      form.append("side", await resizeImage(side));
+      form.append("back", await resizeImage(back));
 
       try {
         const res = await fetch("/measure", { method: "POST", body: form });
