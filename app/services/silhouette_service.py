@@ -224,8 +224,19 @@ def slice_torso_width_cm(
         if clamp_to_axilla:
             xl = max(xl, int(round(xc - max_half_w)))
             xr = min(xr, int(round(xc + max_half_w)))
-        if xr > xl:
-            widths.append(float(xr - xl))
+        else:
+            hard_cap = max_half_w * 1.25
+            xl = max(xl, int(round(xc - hard_cap)))
+            xr = min(xr, int(round(xc + hard_cap)))
+        left_w = max(0.0, float(xc - xl))
+        right_w = max(0.0, float(xr - xc))
+        if left_w > 0 and right_w > 0:
+            smaller = min(left_w, right_w)
+            larger = max(left_w, right_w)
+            if larger > smaller * 1.35:
+                widths.append(2.0 * smaller)
+            else:
+                widths.append(left_w + right_w)
 
     if not widths:
         return max(ax_half_w * 2.0 * sil.cm_per_px, 10.0)
@@ -348,10 +359,11 @@ def measure_shoulder_slope_cm(sil: ViewSilhouette, neck_width_cm: float, shoulde
     sh_mid_y = 0.5 * (lms[LEFT_SHOULDER][1] + lms[RIGHT_SHOULDER][1])
     ear_y = 0.5 * (lms[LEFT_EAR][1] + lms[RIGHT_EAR][1])
 
-    y_search_top = int(np.clip(round(ear_y), 0, sil.height_px - 1))
-    y_search_bot = int(np.clip(round(sh_mid_y + 0.12 * sil.body_height_px), y_search_top + 1, sil.height_px - 1))
+    neck_base_y = ear_y + 0.55 * max(sh_mid_y - ear_y, 1.0)
+    y_search_top = int(np.clip(round(neck_base_y), 0, sil.height_px - 2))
+    y_search_bot = int(np.clip(round(sh_mid_y + 0.10 * sil.body_height_px), y_search_top + 1, sil.height_px - 1))
 
-    hps_offset_px = max(0.55 * neck_width_cm / sil.cm_per_px, 6.0)
+    hps_offset_px = max(0.62 * neck_width_cm / sil.cm_per_px, 6.0)
     acromion_offset_px = max(0.46 * shoulder_width_cm / sil.cm_per_px, hps_offset_px + 6.0)
 
     drops: list[float] = []
