@@ -9,42 +9,30 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8f8f6;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-solid: #ffffff;
-      --border: #e4e4e0;
-      --border-strong: #c8c8c2;
+      --bg: #f6f6f3;
+      --surface: rgba(255, 255, 255, 0.92);
+      --border: #e4e4de;
+      --border-strong: #c8c8c0;
       --ink: #111111;
       --muted: #666660;
-      --subtle: #9a9a92;
+      --subtle: #96968e;
       --err-bg: #fef2f2;
       --err-border: #fecaca;
       --err-text: #991b1b;
-      --info-bg: #f4f4f2;
-      --info-border: #d4d4ce;
+      --info-bg: #f4f4f0;
+      --info-border: #d4d4cc;
       --info-text: #222220;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: radial-gradient(circle at 50% 0%, #ffffff 0%, #f5f5f2 65%, #efefeb 100%);
+      background: radial-gradient(circle at 50% 0%, #ffffff 0%, #f4f4f0 60%, #ecece6 100%);
       color: var(--ink);
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
-      padding: 28px 16px 48px;
+      padding: 26px 16px 48px;
       overflow-x: hidden;
-      position: relative;
-    }
-
-    /* Particle Scatter Canvas */
-    #particleCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
     }
 
     /* Letter Portal Preloader */
@@ -73,7 +61,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      animation: portalPulse 1.1s ease-out forwards;
+      animation: portalPulse 1.05s ease-out forwards;
       transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
     }
     .portal-ring::after {
@@ -105,17 +93,9 @@
       animation: captionReveal 0.7s ease 0.4s forwards;
       transition: opacity 0.4s ease;
     }
-    #portalOverlay.portal-zoom .portal-ring {
-      transform: scale(6.5);
-      opacity: 0;
-    }
-    #portalOverlay.portal-zoom .portal-letter {
-      transform: scale(4.2);
-      opacity: 0;
-    }
-    #portalOverlay.portal-zoom .portal-caption {
-      opacity: 0;
-    }
+    #portalOverlay.portal-zoom .portal-ring { transform: scale(6.5); opacity: 0; }
+    #portalOverlay.portal-zoom .portal-letter { transform: scale(4.2); opacity: 0; }
+    #portalOverlay.portal-zoom .portal-caption { opacity: 0; }
 
     @keyframes portalPulse {
       0% { transform: scale(0.88); opacity: 0; }
@@ -134,8 +114,6 @@
     .wrap {
       max-width: 540px;
       margin: 0 auto;
-      position: relative;
-      z-index: 2;
       opacity: 0;
       transform: translateY(14px);
       transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
@@ -147,14 +125,14 @@
 
     .brand-header {
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 16px;
     }
     .brand-kicker {
       font-size: 0.68rem;
       letter-spacing: 0.32em;
       text-transform: uppercase;
       color: var(--subtle);
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     h1 {
       font-family: 'Cormorant Garamond', Georgia, serif;
@@ -168,15 +146,46 @@
       width: 44px;
       height: 1px;
       background: var(--ink);
-      margin: 12px auto 10px;
+      margin: 10px auto 8px;
       opacity: 0.25;
     }
     .sub {
       color: var(--muted);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       line-height: 1.5;
-      max-width: 420px;
-      margin: 0 auto;
+    }
+
+    /* Interactive Blowing White Shirt Stage */
+    .shirt-stage {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      border-radius: 18px;
+      margin-bottom: 18px;
+      background: radial-gradient(circle at 50% 45%, #232325 0%, #141416 65%, #0c0c0e 100%);
+      border: 1px solid #d8d8d0;
+      box-shadow: 0 14px 34px rgba(17, 17, 17, 0.12);
+      overflow: hidden;
+    }
+    #shirtCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #shirtCanvas:active { cursor: grabbing; }
+    .shirt-hint {
+      position: absolute;
+      bottom: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.66rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.52);
+      pointer-events: none;
+      white-space: nowrap;
     }
 
     .card {
@@ -258,26 +267,9 @@
       background: #ffffff;
       transform: translateY(-1px);
     }
-    .slot input {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
-    .slot img {
-      width: 100%;
-      height: 92px;
-      object-fit: cover;
-      border-radius: 8px;
-      display: none;
-      margin-bottom: 6px;
-    }
-    .slot span {
-      font-size: 0.76rem;
-      color: var(--ink);
-      font-weight: 500;
-      letter-spacing: 0.04em;
-    }
+    .slot input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .slot img { width: 100%; height: 92px; object-fit: cover; border-radius: 8px; display: none; margin-bottom: 6px; }
+    .slot span { font-size: 0.76rem; color: var(--ink); font-weight: 500; letter-spacing: 0.04em; }
 
     .btn {
       width: 100%;
@@ -292,23 +284,12 @@
       background: var(--ink);
       color: #ffffff;
       margin-top: 16px;
-      transition: background 0.2s, color 0.2s, transform 0.15s;
+      transition: background 0.2s, transform 0.15s;
     }
-    .btn:hover:not(:disabled) {
-      background: #2b2b2b;
-      transform: translateY(-1px);
-    }
-    .btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
+    .btn:hover:not(:disabled) { background: #2b2b2b; transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 16px;
-    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
     .btn-sec {
       padding: 11px 10px;
       border-radius: 10px;
@@ -321,17 +302,9 @@
       letter-spacing: 0.04em;
       transition: border-color 0.2s, background 0.2s;
     }
-    .btn-sec:hover {
-      border-color: var(--ink);
-      background: #f5f5f2;
-    }
+    .btn-sec:hover { border-color: var(--ink); background: #f5f5f2; }
 
-    .fit-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin: 12px 0 8px;
-    }
+    .fit-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 8px; }
     .fit-btn {
       padding: 8px 4px;
       border-radius: 8px;
@@ -343,32 +316,11 @@
       cursor: pointer;
       transition: all 0.2s;
     }
-    .fit-btn.active {
-      background: var(--ink);
-      color: #ffffff;
-      border-color: var(--ink);
-    }
+    .fit-btn.active { background: var(--ink); color: #ffffff; border-color: var(--ink); }
 
-    .status {
-      font-size: 0.84rem;
-      margin-top: 14px;
-      padding: 11px 13px;
-      border-radius: 10px;
-      display: none;
-      line-height: 1.5;
-    }
-    .status.err {
-      display: block;
-      background: var(--err-bg);
-      border: 1px solid var(--err-border);
-      color: var(--err-text);
-    }
-    .status.info {
-      display: block;
-      background: var(--info-bg);
-      border: 1px solid var(--info-border);
-      color: var(--info-text);
-    }
+    .status { font-size: 0.84rem; margin-top: 14px; padding: 11px 13px; border-radius: 10px; display: none; line-height: 1.5; }
+    .status.err { display: block; background: var(--err-bg); border: 1px solid var(--err-border); color: var(--err-text); }
+    .status.info { display: block; background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info-text); }
 
     .chart-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
@@ -378,30 +330,10 @@
       margin-bottom: 2px;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 0.86rem;
-    }
-    th, td {
-      padding: 9px 6px;
-      border-bottom: 1px solid #ecece8;
-      text-align: left;
-    }
-    th {
-      color: var(--subtle);
-      font-size: 0.7rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-    td.num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
-      color: var(--ink);
-    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.86rem; }
+    th, td { padding: 9px 6px; border-bottom: 1px solid #ecece8; text-align: left; }
+    th { color: var(--subtle); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
 
     #resultCard { display: none; }
 
@@ -413,16 +345,10 @@
       text-transform: uppercase;
       color: var(--subtle);
     }
-    .powered-footer span {
-      color: var(--ink);
-      font-weight: 600;
-    }
+    .powered-footer span { color: var(--ink); font-weight: 600; }
   </style>
 </head>
 <body>
-  <!-- Particle Scatter Background -->
-  <canvas id="particleCanvas"></canvas>
-
   <!-- Letter Portal Intro -->
   <div id="portalOverlay">
     <div class="portal-ring">
@@ -436,8 +362,14 @@
       <div class="brand-kicker">Bespoke White Shirt Atelier</div>
       <h1>WHIITE TERRAIN</h1>
       <div class="brand-rule"></div>
-      <p class="sub">Precision tailored shirt measurements from 3 studio views.</p>
+      <p class="sub">Pure white tailored shirts, measured with studio precision.</p>
     </header>
+
+    <!-- Interactive Flowing White Shirt Particle Canvas -->
+    <div class="shirt-stage">
+      <canvas id="shirtCanvas"></canvas>
+      <div class="shirt-hint">Touch &amp; drag shirt to scatter</div>
+    </div>
 
     <div id="captureGuide" class="guide-box">
       <div class="guide-title">Accuracy Checklist (No Wall Marker)</div>
@@ -485,101 +417,211 @@
   </div>
 
   <script>
-    /* --- Particle Scatter System + Letter Portal Intro --- */
-    (function initAnimations() {
-      const canvas = document.getElementById("particleCanvas");
-      const ctx = canvas.getContext("2d");
-      let w = (canvas.width = window.innerWidth);
-      let h = (canvas.height = window.innerHeight);
-
-      window.addEventListener("resize", () => {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-      });
-
-      const pointer = { x: -999, y: -999, radius: 110 };
-      window.addEventListener("mousemove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; });
-      window.addEventListener("touchmove", (e) => {
-        if (e.touches[0]) { pointer.x = e.touches[0].clientX; pointer.y = e.touches[0].clientY; }
-      }, { passive: true });
-      window.addEventListener("mouseleave", () => { pointer.x = -999; pointer.y = -999; });
-
-      const particles = [];
-      const COUNT = 55;
-
-      function createParticle(burst = false) {
-        const angle = Math.random() * Math.PI * 2;
-        const speed = burst ? (3.5 + Math.random() * 6.5) : (0.15 + Math.random() * 0.35);
-        return {
-          x: burst ? w / 2 : Math.random() * w,
-          y: burst ? h / 2 : Math.random() * h,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          r: 1.2 + Math.random() * 2.2,
-          alpha: 0.14 + Math.random() * 0.24,
-          drag: burst ? 0.96 : 0.995
-        };
-      }
-
-      for (let i = 0; i < COUNT; i++) particles.push(createParticle(false));
-
-      function triggerScatterBurst() {
-        for (let i = 0; i < 42; i++) particles.push(createParticle(true));
-      }
-
-      function animate() {
-        ctx.clearRect(0, 0, w, h);
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          const dx = p.x - pointer.x;
-          const dy = p.y - pointer.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < pointer.radius && dist > 0) {
-            const force = (pointer.radius - dist) / pointer.radius;
-            p.vx += (dx / dist) * force * 0.85;
-            p.vy += (dy / dist) * force * 0.85;
-          }
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vx *= p.drag;
-          p.vy *= p.drag;
-
-          if (Math.hypot(p.vx, p.vy) < 0.18) {
-            p.drag = 0.995;
-            p.vx += (Math.random() - 0.5) * 0.04;
-            p.vy += (Math.random() - 0.5) * 0.04;
-          }
-
-          if (p.x < -10) p.x = w + 10;
-          if (p.x > w + 10) p.x = -10;
-          if (p.y < -10) p.y = h + 10;
-          if (p.y > h + 10) p.y = -10;
-
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(30, 30, 28, ${p.alpha})`;
-          ctx.fill();
-        }
-        if (particles.length > COUNT + 45) particles.splice(COUNT, particles.length - COUNT);
-        requestAnimationFrame(animate);
-      }
-      animate();
-
+    /* --- 1. Letter Portal Intro --- */
+    (function initPortal() {
       const overlay = document.getElementById("portalOverlay");
       const wrap = document.getElementById("appWrap");
-
-      setTimeout(() => {
-        overlay.classList.add("portal-zoom");
-        triggerScatterBurst();
-      }, 1150);
-
+      setTimeout(() => overlay.classList.add("portal-zoom"), 1050);
       setTimeout(() => {
         overlay.classList.add("portal-open");
         wrap.classList.add("ready");
-      }, 1650);
+      }, 1550);
     })();
 
-    /* --- Measurement Logic (Preserved) --- */
+    /* --- 2. Interactive Blowing White Shirt Particle Engine --- */
+    (function initWhiteShirtParticles() {
+      const canvas = document.getElementById("shirtCanvas");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let particles = [];
+      const pointer = { x: -999, y: -999, active: false, radius: 56 };
+
+      function buildShirtParticles() {
+        const rect = canvas.getBoundingClientRect();
+        w = Math.max(300, Math.floor(rect.width));
+        h = Math.max(240, Math.floor(rect.height));
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Draw crisp tailored white dress shirt on offscreen canvas
+        const off = document.createElement("canvas");
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext("2d");
+
+        const cx = w * 0.5;
+        const cy = h * 0.48;
+        const s = Math.min(w, h) / 260;
+
+        octx.save();
+        octx.translate(cx, cy);
+        octx.scale(s, s);
+
+        // Main shirt body + sleeves silhouette
+        const grad = octx.createLinearGradient(-110, -100, 110, 100);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.5, "#f2f2ee");
+        grad.addColorStop(1, "#dcdcd6");
+        octx.fillStyle = grad;
+
+        octx.beginPath();
+        // Collar neck opening
+        octx.moveTo(-24, -88);
+        octx.lineTo(24, -88);
+        // Right shoulder & long sleeve
+        octx.lineTo(66, -72);
+        octx.lineTo(116, 46);
+        octx.lineTo(90, 56);
+        octx.lineTo(54, -22);
+        // Right torso (tailored slim taper)
+        octx.quadraticCurveTo(50, 32, 54, 88);
+        // Curved shirt hem
+        octx.quadraticCurveTo(0, 102, -54, 88);
+        // Left torso
+        octx.quadraticCurveTo(-50, 32, -54, -22);
+        // Left sleeve & shoulder
+        octx.lineTo(-90, 56);
+        octx.lineTo(-116, 46);
+        octx.lineTo(-66, -72);
+        octx.closePath();
+        octx.fill();
+
+        // Crisp folded collar flaps
+        octx.fillStyle = "#ffffff";
+        octx.strokeStyle = "#b8b8b0";
+        octx.lineWidth = 2;
+        octx.beginPath();
+        octx.moveTo(-25, -90);
+        octx.lineTo(-34, -64);
+        octx.lineTo(-4, -56);
+        octx.lineTo(-16, -88);
+        octx.closePath();
+        octx.fill();
+        octx.stroke();
+
+        octx.beginPath();
+        octx.moveTo(25, -90);
+        octx.lineTo(34, -64);
+        octx.lineTo(4, -56);
+        octx.lineTo(16, -88);
+        octx.closePath();
+        octx.fill();
+        octx.stroke();
+
+        // Center placket line
+        octx.strokeStyle = "#c8c8c0";
+        octx.lineWidth = 2.5;
+        octx.beginPath();
+        octx.moveTo(0, -56);
+        octx.lineTo(0, 92);
+        octx.stroke();
+
+        // Buttons
+        octx.fillStyle = "#9e9e96";
+        for (let by = -42; by <= 74; by += 28) {
+          octx.beginPath();
+          octx.arc(0, by, 3, 0, Math.PI * 2);
+          octx.fill();
+        }
+
+        octx.restore();
+
+        // Sample pixels into particles
+        const imgData = octx.getImageData(0, 0, w, h).data;
+        particles = [];
+        const step = 4;
+        for (let y = 0; y < h; y += step) {
+          for (let x = 0; x < w; x += step) {
+            const idx = (y * w + x) * 4;
+            const alpha = imgData[idx + 3];
+            if (alpha > 120) {
+              const r = imgData[idx];
+              const g = imgData[idx + 1];
+              const b = imgData[idx + 2];
+              const normY = Math.max(0, (y - (cy - 90 * s)) / (190 * s));
+              particles.push({
+                baseX: x,
+                baseY: y,
+                x: x + (Math.random() - 0.5) * 6,
+                y: y + (Math.random() - 0.5) * 6,
+                vx: 0,
+                vy: 0,
+                color: `rgb(${r},${g},${b})`,
+                size: 1.55 + Math.random() * 0.65,
+                flex: 0.25 + normY * 1.15, // hem & sleeves blow more than collar
+                phase: x * 0.03 + y * 0.02
+              });
+            }
+          }
+        }
+      }
+
+      function updatePointer(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = clientX - rect.left;
+        pointer.y = clientY - rect.top;
+        pointer.active = true;
+      }
+
+      canvas.addEventListener("mousemove", (e) => updatePointer(e.clientX, e.clientY));
+      canvas.addEventListener("mouseleave", () => { pointer.active = false; });
+      canvas.addEventListener("touchstart", (e) => {
+        if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener("touchmove", (e) => {
+        if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener("touchend", () => { pointer.active = false; });
+      canvas.addEventListener("touchcancel", () => { pointer.active = false; });
+
+      function animate(t) {
+        ctx.clearRect(0, 0, w, h);
+        const time = t * 0.0022;
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          // Gentle wind ripple across the white shirt
+          const windX = Math.sin(time + p.phase) * 3.8 * p.flex;
+          const windY = Math.cos(time * 0.8 + p.phase) * 1.6 * p.flex;
+          const tx = p.baseX + windX;
+          const ty = p.baseY + windY;
+
+          // Scatter particles away from finger/cursor
+          if (pointer.active) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < pointer.radius && dist > 0.1) {
+              const force = (pointer.radius - dist) / pointer.radius;
+              const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.5;
+              p.vx += Math.cos(angle) * force * 9.5;
+              p.vy += Math.sin(angle) * force * 9.5;
+            }
+          }
+
+          // Smooth spring return when finger is removed
+          p.vx += (tx - p.x) * 0.085;
+          p.vy += (ty - p.y) * 0.085;
+          p.vx *= 0.82;
+          p.vy *= 0.82;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      buildShirtParticles();
+      window.addEventListener("resize", buildShirtParticles);
+      requestAnimationFrame(animate);
+    })();
+
+    /* --- 3. Measurement Logic (Preserved) --- */
     const EASE = {
       body: {},
       slim:    { neck_circumference:1.5, chest_circumference:8, upper_chest:7, waist_circumference:7, stomach_circumference:7, hip_circumference:7, bicep_circumference:4, upper_arm_circumference:4, forearm_circumference:3, wrist_circumference:3.5, armhole_circumference:3 },
