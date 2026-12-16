@@ -98,14 +98,16 @@ def compute_shirt_measurements(
     side_pose: PoseAnalysis,
     back_pose: PoseAnalysis,
     height_cm: float,
+    aruco_scales: tuple[float | None, float | None, float | None] | None = None,
 ) -> tuple[dict[str, MeasurementValue], list[str]]:
     """Compute all 23 men's shirt measurements in cm from 3-view poses and customer height."""
     warnings: list[str] = []
     calibration = _load_calibration_profile()
 
-    front = build_view_silhouette(front_pose, height_cm, is_side=False)
-    side = build_view_silhouette(side_pose, height_cm, is_side=True)
-    back = build_view_silhouette(back_pose, height_cm, is_side=False)
+    f_sc, s_sc, b_sc = aruco_scales if aruco_scales is not None else (None, None, None)
+    front = build_view_silhouette(front_pose, height_cm, is_side=False, cm_per_orig_px=f_sc)
+    side = build_view_silhouette(side_pose, height_cm, is_side=True, cm_per_orig_px=s_sc)
+    back = build_view_silhouette(back_pose, height_cm, is_side=False, cm_per_orig_px=b_sc)
 
     fill_ratios = [
         front.body_height_px / front.height_px,

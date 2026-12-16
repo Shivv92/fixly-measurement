@@ -173,7 +173,7 @@ def _locate_axilla(
     return default_y, default_l, default_r, False
 
 
-def build_view_silhouette(pose: PoseAnalysis, height_cm: float, is_side: bool = False) -> ViewSilhouette:
+def build_view_silhouette(pose: PoseAnalysis, height_cm: float, is_side: bool = False, cm_per_orig_px: float | None = None) -> ViewSilhouette:
     """Create a scaled, cleaned ViewSilhouette from a MediaPipe PoseAnalysis."""
     if not pose.landmarks_2d:
         raise ValueError("Pose landmarks are missing; cannot build body silhouette.")
@@ -183,7 +183,7 @@ def build_view_silhouette(pose: PoseAnalysis, height_cm: float, is_side: bool = 
     lms_px = _landmarks_to_mask_px(pose.landmarks_2d, w, h)
     y_top, y_bottom = _estimate_vertical_bounds(mask, lms_px)
     body_height_px = max(y_bottom - y_top, 20.0)
-    cm_per_px = height_cm / body_height_px
+    cm_per_px = (cm_per_orig_px * (pose.image_height / float(h))) if (cm_per_orig_px is not None and cm_per_orig_px > 0) else (height_cm / body_height_px)
 
     ax_y, ax_l, ax_r, gap_found = _locate_axilla(mask, lms_px, is_side=is_side)
     return ViewSilhouette(
