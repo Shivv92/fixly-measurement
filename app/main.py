@@ -226,9 +226,40 @@ async def validate_images(
     )
 
 
+def apply_weight_constraint(measurements: dict, height_cm: float, weight_kg: float | None) -> None:
+    """Blend visual girths with anthropometric height+weight priors to prevent loose-clothing inflation."""
+    if not weight_kg or weight_kg <= 0:
+        return
+    exp_chest = 0.28 * height_cm + 0.65 * weight_kg + 1.5
+    exp_waist = 0.22 * height_cm + 0.78 * weight_kg - 6.0
+    exp_hip = 0.28 * height_cm + 0.62 * weight_kg + 4.0
+    priors = {
+        "chest_circumference": (exp_chest, 0.60),
+        "upper_chest": (exp_chest * 0.98, 0.60),
+        "waist_circumference": (exp_waist, 0.55),
+        "stomach_circumference": (exp_waist + 2.5, 0.55),
+        "hip_circumference": (exp_hip, 0.60),
+        "neck_circumference": (0.10 * height_cm + 0.22 * weight_kg + 5.5, 0.75),
+        "bicep_circumference": (0.08 * height_cm + 0.25 * weight_kg + 0.5, 0.75),
+        "upper_arm_circumference": (0.08 * height_cm + 0.26 * weight_kg + 0.8, 0.75),
+    }
+    for key, (expected, vis_w) in priors.items():
+        item = measurements.get(key)
+        if item is None:
+            continue
+        raw = item.value_cm if hasattr(item, "value_cm") else item["value_cm"]
+        clamped = max(expected * 0.86, min(expected * 1.14, raw))
+        blended = round(clamped * vis_w + expected * (1.0 - vis_w), 2)
+        if hasattr(item, "value_cm"):
+            item.value_cm = blended
+        else:
+            item["value_cm"] = blended
+
+
 @app.post("/measure", response_model=MeasurementResponse)
 async def measure(
     height_cm: float = Form(..., gt=80, lt=260),
+    weight_kg: float | None = Form(default=None, gt=25, lt=250),
     front: UploadFile = File(...),
     side: UploadFile = File(...),
     back: UploadFile = File(...),
@@ -267,6 +298,7 @@ async def measure(
             height_cm,
             aruco_scales=aruco_scales,
         )
+        apply_weight_constraint(measurements, height_cm, weight_kg)
     except (RuntimeError, ValueError) as error:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
     gc.collect()

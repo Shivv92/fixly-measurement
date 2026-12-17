@@ -530,9 +530,29 @@
         <div class="ruler-ticks">
           <span>140</span><span>155</span><span>170</span><span>185</span><span>200</span><span>210 cm</span>
         </div>
-        <div class="height-input-row">
+                <div class="height-input-row">
           <span>Exact height (cm)</span>
           <input id="height" type="number" step="0.5" min="100" max="230" value="175" placeholder="175" />
+        </div>
+      </div>
+
+      <div class="height-header" style="margin-top:4px;">
+        <label for="weight">Customer Weight</label>
+        <div class="height-readout">
+          <span class="height-big" id="weightDisplay">72</span>
+          <span style="font-size:0.78rem;color:var(--muted);">kg</span>
+          <span class="height-ft" id="weightLbs">(159 lbs)</span>
+        </div>
+      </div>
+
+      <div class="ruler-wrap">
+        <input id="weightSlider" class="height-slider" type="range" min="40" max="150" step="0.5" value="72" />
+        <div class="ruler-ticks">
+          <span>40</span><span>65</span><span>90</span><span>115</span><span>150 kg</span>
+        </div>
+        <div class="height-input-row">
+          <span>Exact weight (kg)</span>
+          <input id="weight" type="number" step="0.5" min="30" max="220" value="72" placeholder="72" />
         </div>
       </div>
 
@@ -613,7 +633,28 @@
           updateHeightUI(v);
         }
       });
-      updateHeightUI(numInput.value);
+            updateHeightUI(numInput.value);
+
+      const wNum = document.getElementById("weight");
+      const wSlider = document.getElementById("weightSlider");
+      const wDisp = document.getElementById("weightDisplay");
+      const wLbs = document.getElementById("weightLbs");
+
+      function updateWeightUI(val) {
+        const kg = parseFloat(val);
+        if (isNaN(kg)) return;
+        wDisp.textContent = Number.isInteger(kg) ? kg : kg.toFixed(1);
+        wDisp.classList.remove("bump");
+        void wDisp.offsetWidth;
+        wDisp.classList.add("bump");
+        wLbs.textContent = `(${Math.round(kg * 2.20462)} lbs)`;
+      }
+      wSlider.addEventListener("input", (e) => { wNum.value = e.target.value; updateWeightUI(e.target.value); });
+      wNum.addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        if (!isNaN(v)) { wSlider.value = Math.min(150, Math.max(40, v)); updateWeightUI(v); }
+      });
+      updateWeightUI(wNum.value);
     })();
 
     /* --- 3. Proper Tailored White Shirt Particle Engine --- */
@@ -934,6 +975,8 @@
 
       const form = new FormData();
       form.append("height_cm", h);
+      const wKg = document.getElementById("weight").value;
+      if (wKg) form.append("weight_kg", wKg);
       form.append("front", await resizeImage(front));
       form.append("side", await resizeImage(side));
       form.append("back", await resizeImage(back));
