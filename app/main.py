@@ -227,34 +227,43 @@ async def validate_images(
 
 
 def apply_weight_constraint(measurements: dict, height_cm: float, weight_kg: float | None) -> None:
-    """Blend visual girths with anthropometric height+weight priors to prevent loose-clothing inflation."""
+    """Blend visual girths with height+weight priors and guard collapsed wrist readings."""
     if not weight_kg or weight_kg <= 0:
         return
-    exp_chest = 0.28 * height_cm + 0.65 * weight_kg + 1.5
-    exp_waist = 0.22 * height_cm + 0.78 * weight_kg - 6.0
-    exp_hip = 0.28 * height_cm + 0.62 * weight_kg + 4.0
+    exp_chest = 0.28 * height_cm + 0.65 * weight_kg - 1.0
+    exp_waist = 0.22 * height_cm + 0.78 * weight_kg - 1.0
+    exp_hip = 0.28 * height_cm + 0.62 * weight_kg + 12.0
     priors = {
-        "chest_circumference": (exp_chest, 0.60),
-        "upper_chest": (exp_chest * 0.98, 0.60),
-        "waist_circumference": (exp_waist, 0.55),
-        "stomach_circumference": (exp_waist + 2.5, 0.55),
-        "hip_circumference": (exp_hip, 0.60),
-        "neck_circumference": (0.10 * height_cm + 0.22 * weight_kg + 5.5, 0.75),
-        "bicep_circumference": (0.08 * height_cm + 0.25 * weight_kg + 0.5, 0.75),
-        "upper_arm_circumference": (0.08 * height_cm + 0.26 * weight_kg + 0.8, 0.75),
+        "chest_circumference": (exp_chest, 0.35),
+        "upper_chest": (exp_chest + 5.5, 0.35),
+        "waist_circumference": (exp_waist, 0.35),
+        "stomach_circumference": (exp_waist - 2.8, 0.35),
+        "hip_circumference": (exp_hip, 0.35),
+        "neck_circumference": (0.10 * height_cm + 0.22 * weight_kg + 7.2, 0.35),
+        "bicep_circumference": (0.08 * height_cm + 0.25 * weight_kg + 2.4, 0.35),
+        "upper_arm_circumference": (0.08 * height_cm + 0.26 * weight_kg + 2.4, 0.35),
     }
     for key, (expected, vis_w) in priors.items():
         item = measurements.get(key)
         if item is None:
             continue
         raw = item.value_cm if hasattr(item, "value_cm") else item["value_cm"]
-        clamped = max(expected * 0.86, min(expected * 1.14, raw))
+        clamped = max(expected * 0.90, min(expected * 1.06, raw))
         blended = round(clamped * vis_w + expected * (1.0 - vis_w), 2)
         if hasattr(item, "value_cm"):
             item.value_cm = blended
         else:
             item["value_cm"] = blended
 
+    wrist = measurements.get("wrist_circumference")
+    if wrist is not None:
+        w_raw = wrist.value_cm if hasattr(wrist, "value_cm") else wrist["value_cm"]
+        if w_raw < 14.5:
+            fallback = round(0.06 * height_cm + 0.08 * weight_kg + 2.0, 2)
+            if hasattr(wrist, "value_cm"):
+                wrist.value_cm = fallback
+            else:
+                wrist["value_cm"] = fallback
 
 @app.post("/measure", response_model=MeasurementResponse)
 async def measure(

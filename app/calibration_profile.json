@@ -1,1 +1,46 @@
-﻿{}
+{
+  "armhole_circumference": {
+    "scale": 1.0,
+    "offset_cm": 2.25
+  },
+  "back_length": {
+    "scale": 1.0,
+    "offset_cm": 9.4
+  },
+  "back_width": {
+    "scale": 1.0,
+    "offset_cm": -1.33
+  },
+  "elbow_circumference": {
+    "scale": 1.0,
+    "offset_cm": -0.27
+  },
+  "forearm_circumference": {
+    "scale": 1.0,
+    "offset_cm": 1.17
+  },
+  "front_length": {
+    "scale": 1.0,
+    "offset_cm": 7.73
+  },
+  "neck_depth": {
+    "scale": 1.0,
+    "offset_cm": -3.95
+  },
+  "shirt_length": {
+    "scale": 1.0,
+    "offset_cm": -2.67
+  },
+  "shoulder_width": {
+    "scale": 1.0,
+    "offset_cm": 2.6
+  },
+  "sleeve_length": {
+    "scale": 1.0,
+    "offset_cm": -1.7
+  },
+  "wrist_circumference": {
+    "scale": 1.0,
+    "offset_cm": 0.9
+  }
+}
