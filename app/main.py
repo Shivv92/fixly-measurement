@@ -227,21 +227,23 @@ async def validate_images(
 
 
 def apply_weight_constraint(measurements: dict, height_cm: float, weight_kg: float | None) -> None:
-    """Blend visual girths with height+weight priors and guard collapsed wrist readings."""
-    if not weight_kg or weight_kg <= 0:
+    """Blend visual girths with physics-based sqrt(weight / height_m) priors."""
+    if not weight_kg or weight_kg <= 0 or height_cm <= 0:
         return
-    exp_chest = 0.28 * height_cm + 0.65 * weight_kg - 1.0
-    exp_waist = 0.22 * height_cm + 0.78 * weight_kg - 1.0
-    exp_hip = 0.28 * height_cm + 0.62 * weight_kg + 12.0
+    g = (weight_kg / (height_cm / 100.0)) ** 0.5
+    exp_chest = 14.3 * g
+    exp_waist = 18.0 * g - 24.5
+    exp_hip = 17.0 * g - 3.8
+    exp_bicep = 6.5 * g - 7.5
     priors = {
         "chest_circumference": (exp_chest, 0.35),
         "upper_chest": (exp_chest + 5.5, 0.35),
         "waist_circumference": (exp_waist, 0.35),
-        "stomach_circumference": (exp_waist - 2.8, 0.35),
+        "stomach_circumference": (exp_waist - 3.3, 0.35),
         "hip_circumference": (exp_hip, 0.35),
-        "neck_circumference": (0.10 * height_cm + 0.22 * weight_kg + 7.2, 0.35),
-        "bicep_circumference": (0.08 * height_cm + 0.25 * weight_kg + 2.4, 0.35),
-        "upper_arm_circumference": (0.08 * height_cm + 0.26 * weight_kg + 2.4, 0.35),
+        "neck_circumference": (6.3 * g - 0.5, 0.35),
+        "bicep_circumference": (exp_bicep, 0.35),
+        "upper_arm_circumference": (exp_bicep + 1.0, 0.35),
     }
     for key, (expected, vis_w) in priors.items():
         item = measurements.get(key)
@@ -259,7 +261,7 @@ def apply_weight_constraint(measurements: dict, height_cm: float, weight_kg: flo
     if wrist is not None:
         w_raw = wrist.value_cm if hasattr(wrist, "value_cm") else wrist["value_cm"]
         if w_raw < 14.5:
-            fallback = round(0.06 * height_cm + 0.08 * weight_kg + 2.0, 2)
+            fallback = round(2.4 * g + 3.8, 2)
             if hasattr(wrist, "value_cm"):
                 wrist.value_cm = fallback
             else:
