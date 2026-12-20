@@ -232,6 +232,7 @@ def apply_weight_constraint(
     weight_kg: float | None,
     clothing_fit: str = "regular",
     body_build: str = "average",
+    validation=None,
 ) -> None:
     """Fuse visual pose measurements with height+weight physics, clothing bulk removal, and anatomical guards."""
     if not weight_kg or weight_kg <= 0 or height_cm <= 0:
@@ -250,6 +251,27 @@ def apply_weight_constraint(
         "regular": (0.97, 0.35, 0.90, 1.07),
         "loose":   (0.93, 0.20, 0.92, 1.05),
     }.get(fit_key, (0.97, 0.35, 0.90, 1.07))
+
+    # Pose-quality adaptive fusion: reduce camera trust when pose/angle is imperfect
+    skeletal_quality = 1.0
+    if validation is not None and getattr(validation, "images", None):
+        girth_quality = 1.0
+        for img_res in validation.images:
+            checks = getattr(img_res, "checks", {}) or {}
+            metrics = getattr(img_res, "metrics", {}) or {}
+            view_name = str(getattr(img_res, "view", "")).lower()
+            if checks.get("arms_clear_of_torso") is False:
+                girth_quality *= 0.65
+                hi_mult = max(1.03, hi_mult - 0.03)
+            if "side" in view_name and float(metrics.get("shoulder_to_torso_ratio", 0.0) or 0.0) > 0.30:
+                girth_quality *= 0.75
+            tilt = float(metrics.get("shoulder_tilt_deg", 0.0) or 0.0)
+            lean = float(metrics.get("spine_lean_deg", 0.0) or 0.0)
+            if tilt > 4.0:
+                skeletal_quality *= 0.85
+            if lean > 5.0:
+                skeletal_quality *= 0.85
+        girth_vis_w = max(0.12, girth_vis_w * girth_quality)
 
     # Mass redistribution at fixed height & weight
     b_shift = {
@@ -331,7 +353,8 @@ def apply_weight_constraint(
         if raw is None:
             continue
         clamped = max(expected * lo, min(expected * hi, raw))
-        set_val(key, clamped * vis_w + expected * (1.0 - vis_w))
+        eff_w = vis_w * skeletal_quality
+        set_val(key, clamped * eff_w + expected * (1.0 - eff_w))
 
     # 3. Cross-measurement anatomical consistency guards
     bicep = get_val("bicep_circumference")
@@ -392,18 +415,29 @@ async def measure(
 ) -> MeasurementResponse:
     protocol_result = validate_capture_protocol(parse_protocol(capture_protocol))
     front_bytes, side_bytes, back_bytes = await read_upload(front), await read_upload(side), await read_upload(back)
+    _wt_pose_cache = {}
+    import app.services.image_validation as _iv_mod
+    _orig_iv_analyze = _iv_mod.analyze_pose
+    def _cached_analyze(img, _view_key):
+        res = _orig_iv_analyze(img)
+        _wt_pose_cache[_view_key] = res
+        return res
     try:
+        _iv_mod.analyze_pose = lambda img: _cached_analyze(img, "front")
+        _v_front = validate_image(front_bytes, View.FRONT)
+        _iv_mod.analyze_pose = lambda img: _cached_analyze(img, "side")
+        _v_side = validate_image(side_bytes, View.SIDE)
+        _iv_mod.analyze_pose = lambda img: _cached_analyze(img, "back")
+        _v_back = validate_image(back_bytes, View.BACK)
         validation = ImageValidationResponse(
             suitable=protocol_result.accepted,
-            images=[
-                validate_image(front_bytes, View.FRONT),
-                validate_image(side_bytes, View.SIDE),
-                validate_image(back_bytes, View.BACK),
-            ],
+            images=[_v_front, _v_side, _v_back],
             capture_protocol=protocol_result,
         )
     except Exception as error:
         raise HTTPException(status_code=500, detail=f"{type(error).__name__}: {error}") from error
+    finally:
+        _iv_mod.analyze_pose = _orig_iv_analyze
     validation.suitable = protocol_result.accepted and all(result.accepted for result in validation.images)
     if not validation.suitable:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=validation.model_dump())
@@ -417,13 +451,13 @@ async def measure(
             detect_aruco_cm_per_px(back_img),
         )
         measurements, _ = provider.estimate_from_poses(
-            analyze_pose(front_img),
-            analyze_pose(side_img),
-            analyze_pose(back_img),
+            _wt_pose_cache.get("front") or analyze_pose(front_img),
+            _wt_pose_cache.get("side") or analyze_pose(side_img),
+            _wt_pose_cache.get("back") or analyze_pose(back_img),
             height_cm,
             aruco_scales=aruco_scales,
         )
-        apply_weight_constraint(measurements, height_cm, weight_kg, clothing_fit=clothing_fit, body_build=body_build)
+        apply_weight_constraint(measurements, height_cm, weight_kg, clothing_fit=clothing_fit, body_build=body_build, validation=validation)
     except (RuntimeError, ValueError) as error:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
     gc.collect()
