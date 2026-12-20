@@ -12,8 +12,8 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from app.models import ValidationResult, View
 from app.services.pose_service import LandmarkPoint, PoseAnalysis, analyze_pose
 
-MIN_WIDTH = 720
-MIN_HEIGHT = 1_000
+MIN_WIDTH = 540
+MIN_HEIGHT = 900
 MIN_VISIBILITY = 0.45
 MIN_BODY_FILL_RATIO = 0.50
 MAX_BODY_FILL_RATIO = 0.94

@@ -383,6 +383,8 @@ def apply_weight_constraint(
 async def measure(
     height_cm: float = Form(..., gt=80, lt=260),
     weight_kg: float | None = Form(default=None, gt=25, lt=250),
+    clothing_fit: str = Form(default="regular"),
+    body_build: str = Form(default="average"),
     front: UploadFile = File(...),
     side: UploadFile = File(...),
     back: UploadFile = File(...),
