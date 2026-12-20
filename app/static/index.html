@@ -575,6 +575,170 @@
       color: #fdfcfa;
       border-color: #382e25;
     }
+    .guide-launch {
+      width: 100%;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .cam-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0d0b09;
+      color: #fdfcfa;
+      display: none;
+      flex-direction: column;
+    }
+    .cam-modal.open { display: flex; }
+    .cam-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(13, 11, 9, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 8px;
+    }
+    .cam-tabs { display: flex; gap: 6px; flex: 1; }
+    .cam-tab {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #d6ccc0;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cam-tab.active { background: #fdfcfa; color: #1c1610; border-color: #fdfcfa; }
+    .cam-tab.done { border-color: #4ade80; color: #86efac; }
+    .cam-tab.active.done { background: #4ade80; color: #0b2414; }
+    .cam-close {
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .cam-stage {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: #000;
+    }
+    #guideVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cam-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .cam-hud {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 90%;
+      pointer-events: none;
+    }
+    .cam-tip {
+      background: rgba(15, 12, 10, 0.72);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .tilt-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      color: #f3ede4;
+    }
+    .tilt-badge.ok { background: rgba(34, 197, 94, 0.25); color: #86efac; border: 1px solid #4ade80; }
+    .tilt-badge.warn { background: rgba(245, 158, 11, 0.28); color: #fde68a; border: 1px solid #f59e0b; }
+    .cam-countdown {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+    }
+    .cam-err {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: rgba(13, 11, 9, 0.92);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .cam-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 16px 14px 22px;
+      background: rgba(13, 11, 9, 0.96);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .cam-ctrl-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fdfcfa;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-width: 92px;
+    }
+    .cam-shutter {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid #fdfcfa;
+      background: rgba(253, 252, 250, 0.22);
+      cursor: pointer;
+      position: relative;
+    }
+    .cam-shutter::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: #fdfcfa;
+    }
+    .cam-shutter:active::after { transform: scale(0.9); }
   </style>
 </head>
 <body>
@@ -679,6 +843,7 @@
           <button type="button" class="pill-btn" data-val="fuller">Fuller Belly</button>
         </div>
       </div>
+      <button type="button" id="openGuideCamBtn" class="btn-sec guide-launch">Guided Silhouette Camera (Front &rarr; Side &rarr; Back)</button>
       <div class="grid3">
         <div class="slot" id="slotFront"><img id="prevFront" /><span>+ Front</span><input id="front" type="file" accept="image/*" capture="environment" /></div>
         <div class="slot" id="slotSide"><img id="prevSide" /><span>+ Side (90°)</span><input id="side" type="file" accept="image/*" capture="environment" /></div>
@@ -714,6 +879,51 @@
     <footer class="powered-footer">Powered by <span>Fixly</span></footer>
   </div>
 
+  <div id="camModal" class="cam-modal" aria-hidden="true">
+    <div class="cam-top">
+      <div class="cam-tabs">
+        <button type="button" class="cam-tab active" data-view="front">1. Front</button>
+        <button type="button" class="cam-tab" data-view="side">2. Side 90&deg;</button>
+        <button type="button" class="cam-tab" data-view="back">3. Back</button>
+      </div>
+      <button type="button" id="camCloseBtn" class="cam-close" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="cam-stage">
+      <video id="guideVideo" autoplay playsinline muted></video>
+      <svg id="guideSvg" class="cam-svg" viewBox="0 0 300 500" preserveAspectRatio="xMidYMid meet">
+        <line x1="20" y1="45" x2="280" y2="45" stroke="#fde68a" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.85" />
+        <text x="26" y="38" fill="#fde68a" font-size="10" font-family="system-ui" letter-spacing="1.5">TOP OF HEAD</text>
+        <line x1="20" y1="455" x2="280" y2="455" stroke="#fde68a" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.85" />
+        <text x="26" y="471" fill="#fde68a" font-size="10" font-family="system-ui" letter-spacing="1.5">FEET / HEELS</text>
+        <g id="silFrontBack">
+          <ellipse cx="150" cy="76" rx="21" ry="27" fill="rgba(255,255,255,0.06)" stroke="#fdfcfa" stroke-width="2" stroke-dasharray="7 5" />
+          <path d="M 139 103 L 136 116 L 100 128 L 72 262 L 86 266 L 112 162 L 116 208 L 110 248 L 112 452 L 136 452 L 146 270 L 154 270 L 164 452 L 188 452 L 190 248 L 184 208 L 188 162 L 214 266 L 228 262 L 200 128 L 164 116 L 161 103 Z"
+                fill="rgba(255,255,255,0.06)" stroke="#fdfcfa" stroke-width="2" stroke-dasharray="7 5" />
+        </g>
+        <g id="silSide" style="display:none;">
+          <ellipse cx="152" cy="76" rx="22" ry="27" fill="rgba(255,255,255,0.06)" stroke="#fdfcfa" stroke-width="2" stroke-dasharray="7 5" />
+          <path d="M 138 103 L 122 134 L 126 202 L 116 250 L 128 355 L 128 452 L 178 452 L 164 434 L 166 350 L 172 260 L 174 210 L 180 162 L 166 114 L 163 103 Z"
+                fill="rgba(255,255,255,0.06)" stroke="#fdfcfa" stroke-width="2" stroke-dasharray="7 5" />
+          <line x1="149" y1="136" x2="147" y2="262" stroke="#fdfcfa" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.7" />
+        </g>
+      </svg>
+
+      <div class="cam-hud">
+        <div id="camTip" class="cam-tip">Stand 2.3m back &bull; Face camera &bull; Arms 15&deg; away from torso</div>
+        <div id="tiltBadge" class="tilt-badge">Hold phone upright at chest/waist height</div>
+      </div>
+
+      <div id="camCountdown" class="cam-countdown">3</div>
+      <div id="camErr" class="cam-err"></div>
+    </div>
+
+    <div class="cam-controls">
+      <button type="button" id="camFlipBtn" class="cam-ctrl-btn">Flip Cam</button>
+      <button type="button" id="camShutterBtn" class="cam-shutter" aria-label="Capture photo"></button>
+      <button type="button" id="camTimerBtn" class="cam-ctrl-btn">Timer: Off</button>
+    </div>
+  </div>
   <script>
     /* --- 1. Letter Portal Intro --- */
     (function initPortal() {
@@ -1331,6 +1541,188 @@
         selectedBodyBuild = btn.dataset.val;
       });
     });
+
+    /* --- Guided Silhouette Camera & Live Tilt Guard --- */
+    (function initGuidedCamera() {
+      const modal = document.getElementById("camModal");
+      const openBtn = document.getElementById("openGuideCamBtn");
+      const closeBtn = document.getElementById("camCloseBtn");
+      const video = document.getElementById("guideVideo");
+      const tipEl = document.getElementById("camTip");
+      const tiltEl = document.getElementById("tiltBadge");
+      const errEl = document.getElementById("camErr");
+      const countEl = document.getElementById("camCountdown");
+      const flipBtn = document.getElementById("camFlipBtn");
+      const shutterBtn = document.getElementById("camShutterBtn");
+      const timerBtn = document.getElementById("camTimerBtn");
+      const silFB = document.getElementById("silFrontBack");
+      const silSide = document.getElementById("silSide");
+      const tabs = Array.from(document.querySelectorAll(".cam-tab"));
+      if (!modal || !openBtn) return;
+
+      const VIEWS = ["front", "side", "back"];
+      const TIPS = {
+        front: "Stand 2.3m back \u2022 Face camera \u2022 Arms 15\u00b0 away from torso",
+        side:  "Turn 90\u00b0 sideways \u2022 Stand tall \u2022 Arms relaxed at sides",
+        back:  "Face straight away \u2022 Arms 15\u00b0 out \u2022 Fit head to feet lines",
+      };
+
+      let stream = null;
+      let facingMode = "environment";
+      let activeView = "front";
+      let timerSec = 0;
+      let counting = false;
+      const doneViews = new Set();
+
+      function syncUI() {
+        tabs.forEach((t) => {
+          const v = t.dataset.view;
+          t.classList.toggle("active", v === activeView);
+          t.classList.toggle("done", doneViews.has(v));
+        });
+        tipEl.textContent = TIPS[activeView];
+        silFB.style.display = activeView === "side" ? "none" : "block";
+        silSide.style.display = activeView === "side" ? "block" : "none";
+      }
+
+      function onOrientation(e) {
+        if (typeof e.beta !== "number") return;
+        const delta = Math.abs(Math.abs(e.beta) - 90);
+        if (delta <= 6) {
+          tiltEl.textContent = "Phone Level OK \u2713";
+          tiltEl.className = "tilt-badge ok";
+        } else {
+          tiltEl.textContent = e.beta > 96 ? "Tilt top of phone slightly back" : "Tilt phone upright (90\u00b0)";
+          tiltEl.className = "tilt-badge warn";
+        }
+      }
+
+      function stopStream() {
+        if (stream) {
+          stream.getTracks().forEach((t) => t.stop());
+          stream = null;
+        }
+        window.removeEventListener("deviceorientation", onOrientation);
+      }
+
+      async function startStream() {
+        stopStream();
+        errEl.style.display = "none";
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          errEl.textContent = "Live camera is not supported in this browser. Close this screen and use the 3 upload boxes below.";
+          errEl.style.display = "flex";
+          return;
+        }
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 1920 } },
+            audio: false,
+          });
+          video.srcObject = stream;
+          await video.play();
+          window.addEventListener("deviceorientation", onOrientation);
+        } catch (err) {
+          errEl.textContent = "Camera access denied or unavailable (" + err.message + "). Allow camera permission or use the 3 upload boxes below.";
+          errEl.style.display = "flex";
+        }
+      }
+
+      function closeModal() {
+        counting = false;
+        countEl.style.display = "none";
+        stopStream();
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      }
+
+      function snapNow() {
+        if (!video.videoWidth || !video.videoHeight) return;
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+          if (!blob) return;
+          const file = new File([blob], `${activeView}-guided.jpg`, { type: "image/jpeg" });
+          const input = document.getElementById(activeView);
+          if (input) {
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            input.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+          doneViews.add(activeView);
+          const next = VIEWS.find((v) => !doneViews.has(v));
+          if (next) {
+            activeView = next;
+            syncUI();
+          } else {
+            syncUI();
+            closeModal();
+          }
+        }, "image/jpeg", 0.92);
+      }
+
+      openBtn.addEventListener("click", async () => {
+        doneViews.clear();
+        VIEWS.forEach((v) => {
+          const inp = document.getElementById(v);
+          if (inp && inp.files && inp.files.length > 0) doneViews.add(v);
+        });
+        activeView = VIEWS.find((v) => !doneViews.has(v)) || "front";
+        syncUI();
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+          try { await DeviceOrientationEvent.requestPermission(); } catch (_) {}
+        }
+        await startStream();
+      });
+
+      closeBtn.addEventListener("click", closeModal);
+
+      tabs.forEach((t) => {
+        t.addEventListener("click", () => {
+          activeView = t.dataset.view;
+          syncUI();
+        });
+      });
+
+      flipBtn.addEventListener("click", async () => {
+        facingMode = facingMode === "environment" ? "user" : "environment";
+        await startStream();
+      });
+
+      timerBtn.addEventListener("click", () => {
+        timerSec = timerSec === 0 ? 3 : 0;
+        timerBtn.textContent = timerSec ? "Timer: 3s" : "Timer: Off";
+      });
+
+      shutterBtn.addEventListener("click", () => {
+        if (counting) return;
+        if (!timerSec) {
+          snapNow();
+          return;
+        }
+        counting = true;
+        let left = timerSec;
+        countEl.textContent = String(left);
+        countEl.style.display = "flex";
+        const tick = setInterval(() => {
+          left -= 1;
+          if (!counting) { clearInterval(tick); return; }
+          if (left <= 0) {
+            clearInterval(tick);
+            counting = false;
+            countEl.style.display = "none";
+            snapNow();
+          } else {
+            countEl.textContent = String(left);
+          }
+        }, 1000);
+      });
+    })();
   </script>
 </body>
 </html>
