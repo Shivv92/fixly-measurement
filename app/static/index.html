@@ -547,6 +547,34 @@
     @media (max-width: 520px) {
       .cust-grid { grid-template-columns: 1fr; }
     }
+    .opt-group { margin: 12px 0; }
+    .opt-label {
+      display: block;
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted, #7a6c5d);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .pill-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .pill-btn {
+      padding: 8px 6px;
+      border: 1px solid #dfd5c5;
+      border-radius: 10px;
+      background: #fdfcfa;
+      color: #5e4c3a;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn.active {
+      background: #382e25;
+      color: #fdfcfa;
+      border-color: #382e25;
+    }
   </style>
 </head>
 <body>
@@ -634,6 +662,23 @@
         </div>
       </div>
 
+      <div class="opt-group">
+        <span class="opt-label">Clothing Worn in Photos</span>
+        <div class="pill-row" id="clothingPills">
+          <button type="button" class="pill-btn" data-val="fitted">Fitted Tee</button>
+          <button type="button" class="pill-btn active" data-val="regular">Regular Shirt</button>
+          <button type="button" class="pill-btn" data-val="loose">Loose / Baggy</button>
+        </div>
+      </div>
+
+      <div class="opt-group">
+        <span class="opt-label">Body Build</span>
+        <div class="pill-row" id="buildPills">
+          <button type="button" class="pill-btn" data-val="athletic">Athletic</button>
+          <button type="button" class="pill-btn active" data-val="average">Average</button>
+          <button type="button" class="pill-btn" data-val="fuller">Fuller Belly</button>
+        </div>
+      </div>
       <div class="grid3">
         <div class="slot" id="slotFront"><img id="prevFront" /><span>+ Front</span><input id="front" type="file" accept="image/*" capture="environment" /></div>
         <div class="slot" id="slotSide"><img id="prevSide" /><span>+ Side (90°)</span><input id="side" type="file" accept="image/*" capture="environment" /></div>
@@ -1268,6 +1313,23 @@
       a.download = `whiite-terrain-calibration-${tag ? tag + "-" : ""}${lastData.height}cm-${Date.now()}.csv`;
       a.href = URL.createObjectURL(blob);
       a.click();
+    });
+
+    let selectedClothingFit = "regular";
+    let selectedBodyBuild = "average";
+    document.querySelectorAll("#clothingPills .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#clothingPills .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedClothingFit = btn.dataset.val;
+      });
+    });
+    document.querySelectorAll("#buildPills .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#buildPills .pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedBodyBuild = btn.dataset.val;
+      });
     });
   </script>
 </body>

@@ -226,46 +226,158 @@ async def validate_images(
     )
 
 
-def apply_weight_constraint(measurements: dict, height_cm: float, weight_kg: float | None) -> None:
-    """Blend visual girths with physics-based sqrt(weight / height_m) priors."""
+def apply_weight_constraint(
+    measurements: dict,
+    height_cm: float,
+    weight_kg: float | None,
+    clothing_fit: str = "regular",
+    body_build: str = "average",
+) -> None:
+    """Fuse visual pose measurements with height+weight physics, clothing bulk removal, and anatomical guards."""
     if not weight_kg or weight_kg <= 0 or height_cm <= 0:
         return
-    g = (weight_kg / (height_cm / 100.0)) ** 0.5
-    exp_chest = 14.3 * g
-    exp_waist = 18.0 * g - 24.5
-    exp_hip = 17.0 * g - 3.8
-    exp_bicep = 6.5 * g - 7.5
-    priors = {
-        "chest_circumference": (exp_chest, 0.35),
-        "upper_chest": (exp_chest + 5.5, 0.35),
-        "waist_circumference": (exp_waist, 0.35),
-        "stomach_circumference": (exp_waist - 3.3, 0.35),
-        "hip_circumference": (exp_hip, 0.35),
-        "neck_circumference": (6.3 * g - 0.5, 0.35),
-        "bicep_circumference": (exp_bicep, 0.35),
-        "upper_arm_circumference": (exp_bicep + 1.0, 0.35),
-    }
-    for key, (expected, vis_w) in priors.items():
-        item = measurements.get(key)
-        if item is None:
-            continue
-        raw = item.value_cm if hasattr(item, "value_cm") else item["value_cm"]
-        clamped = max(expected * 0.90, min(expected * 1.06, raw))
-        blended = round(clamped * vis_w + expected * (1.0 - vis_w), 2)
-        if hasattr(item, "value_cm"):
-            item.value_cm = blended
-        else:
-            item["value_cm"] = blended
 
-    wrist = measurements.get("wrist_circumference")
-    if wrist is not None:
-        w_raw = wrist.value_cm if hasattr(wrist, "value_cm") else wrist["value_cm"]
-        if w_raw < 14.5:
-            fallback = round(2.4 * g + 3.8, 2)
-            if hasattr(wrist, "value_cm"):
-                wrist.value_cm = fallback
-            else:
-                wrist["value_cm"] = fallback
+    h_m = height_cm / 100.0
+    g = (weight_kg / h_m) ** 0.5
+    bmi = weight_kg / (h_m * h_m)
+
+    fit_key = (clothing_fit or "regular").strip().lower()
+    build_key = (body_build or "average").strip().lower()
+
+    # (clothing_girth_multiplier, visual_trust_weight, clamp_low, clamp_high)
+    cloth_scale, girth_vis_w, lo_mult, hi_mult = {
+        "fitted":  (1.00, 0.50, 0.90, 1.10),
+        "regular": (0.97, 0.35, 0.90, 1.07),
+        "loose":   (0.93, 0.20, 0.92, 1.05),
+    }.get(fit_key, (0.97, 0.35, 0.90, 1.07))
+
+    # Mass redistribution at fixed height & weight
+    b_shift = {
+        "athletic": {"chest": 2.5, "shoulder": 1.2, "waist": -5.0, "stomach": -5.0, "bicep": 1.5, "neck": 0.8},
+        "average":  {"chest": 0.0, "shoulder": 0.0, "waist":  0.0, "stomach":  0.0, "bicep": 0.0, "neck": 0.0},
+        "fuller":   {"chest":-1.0, "shoulder":-0.6, "waist":  5.5, "stomach":  6.0, "bicep":-0.8, "neck": 0.3},
+    }.get(build_key, {"chest": 0.0, "shoulder": 0.0, "waist": 0.0, "stomach": 0.0, "bicep": 0.0, "neck": 0.0})
+
+    def get_val(k: str) -> float | None:
+        item = measurements.get(k)
+        if item is None:
+            return None
+        return float(item.value_cm if hasattr(item, "value_cm") else item["value_cm"])
+
+    def set_val(k: str, val: float) -> None:
+        item = measurements.get(k)
+        if item is None:
+            return
+        rounded = round(float(val), 2)
+        if hasattr(item, "value_cm"):
+            item.value_cm = rounded
+        else:
+            item["value_cm"] = rounded
+
+    exp_chest = 14.35 * g + 0.02 * height_cm - 3.2 + b_shift["chest"]
+    exp_waist = 18.2 * g - 25.0 + b_shift["waist"]
+    exp_hip = 17.0 * g - 3.8
+    exp_bicep = 6.5 * g - 7.5 + b_shift["bicep"]
+    exp_shoulder = 0.165 * height_cm + 2.9 * g + 0.5 + b_shift["shoulder"]
+    exp_neck = 6.2 * g + 0.2 + b_shift["neck"]
+    exp_elbow = 4.6 * g - 1.2
+    exp_forearm = 3.8 * g + 3.2
+    exp_wrist = 2.4 * g + 3.8
+    exp_armhole = 0.44 * exp_chest + 10.5
+    exp_sleeve = 0.342 * height_cm - 0.5
+    exp_shirt = 0.395 * height_cm - 1.5 + max(0.0, (bmi - 24.0) * 0.4)
+    exp_back_len = 0.295 * height_cm + max(0.0, (bmi - 23.0) * 0.35)
+    exp_front_len = exp_back_len + max(-2.0, (bmi - 22.0) * 0.6)
+    exp_back_w = exp_shoulder - 4.8
+
+    # 1. Girth priors (strip clothing bulk on clothed segments; protect collapsed wrist)
+    girth_priors = {
+        "chest_circumference": exp_chest,
+        "upper_chest": exp_chest + 5.5,
+        "waist_circumference": exp_waist,
+        "stomach_circumference": exp_waist - 3.3 + (b_shift["stomach"] - b_shift["waist"]),
+        "hip_circumference": exp_hip,
+        "neck_circumference": exp_neck,
+        "bicep_circumference": exp_bicep,
+        "upper_arm_circumference": exp_bicep + 1.0,
+        "elbow_circumference": exp_elbow,
+        "forearm_circumference": exp_forearm,
+        "wrist_circumference": exp_wrist,
+        "armhole_circumference": exp_armhole,
+    }
+    bare_keys = {"neck_circumference", "wrist_circumference"}
+    for key, expected in girth_priors.items():
+        raw = get_val(key)
+        if raw is None:
+            continue
+        if key == "wrist_circumference" and raw < 14.5:
+            set_val(key, expected)
+            continue
+        adj = raw if key in bare_keys else raw * cloth_scale
+        clamped = max(expected * lo_mult, min(expected * hi_mult, adj))
+        set_val(key, clamped * girth_vis_w + expected * (1.0 - girth_vis_w))
+
+    # 2. Skeletal lengths & widths (higher camera trust, guarded against pose/tilt spikes)
+    skeletal_priors = {
+        "shoulder_width": (exp_shoulder,  0.45, 0.90, 1.10),
+        "back_width":     (exp_back_w,    0.40, 0.88, 1.12),
+        "sleeve_length":  (exp_sleeve,    0.55, 0.92, 1.08),
+        "shirt_length":   (exp_shirt,     0.50, 0.92, 1.08),
+        "back_length":    (exp_back_len,  0.45, 0.90, 1.10),
+        "front_length":   (exp_front_len, 0.45, 0.88, 1.12),
+    }
+    for key, (expected, vis_w, lo, hi) in skeletal_priors.items():
+        raw = get_val(key)
+        if raw is None:
+            continue
+        clamped = max(expected * lo, min(expected * hi, raw))
+        set_val(key, clamped * vis_w + expected * (1.0 - vis_w))
+
+    # 3. Cross-measurement anatomical consistency guards
+    bicep = get_val("bicep_circumference")
+    upper_arm = get_val("upper_arm_circumference")
+    if bicep is not None and upper_arm is not None and upper_arm < bicep + 0.5:
+        set_val("upper_arm_circumference", bicep + 0.5)
+
+    elbow = get_val("elbow_circumference")
+    if bicep is not None and elbow is not None and elbow > bicep - 1.5:
+        elbow = bicep - 1.5
+        set_val("elbow_circumference", elbow)
+
+    forearm = get_val("forearm_circumference")
+    if elbow is not None and forearm is not None and forearm > elbow:
+        forearm = elbow
+        set_val("forearm_circumference", forearm)
+
+    wrist = get_val("wrist_circumference")
+    if forearm is not None and wrist is not None and wrist > forearm - 4.0:
+        set_val("wrist_circumference", forearm - 4.0)
+
+    shoulder = get_val("shoulder_width")
+    back_w = get_val("back_width")
+    if shoulder is not None and back_w is not None and back_w > shoulder - 2.5:
+        set_val("back_width", shoulder - 2.5)
+
+    chest = get_val("chest_circumference")
+    chest_d = get_val("chest_depth")
+    if chest is not None and chest_d is not None:
+        exp_cd = chest * 0.265
+        clamped_cd = max(exp_cd * 0.88, min(exp_cd * 1.12, chest_d))
+        set_val("chest_depth", clamped_cd * 0.40 + exp_cd * 0.60)
+
+    waist = get_val("waist_circumference")
+    waist_d = get_val("waist_depth")
+    if waist is not None and waist_d is not None:
+        exp_wd = waist * 0.275
+        clamped_wd = max(exp_wd * 0.88, min(exp_wd * 1.12, waist_d))
+        set_val("waist_depth", clamped_wd * 0.40 + exp_wd * 0.60)
+
+    neck = get_val("neck_circumference")
+    neck_w = get_val("neck_width")
+    if neck is not None and neck_w is not None:
+        exp_nw = (neck / 3.14159) * 1.06
+        clamped_nw = max(exp_nw * 0.90, min(exp_nw * 1.10, neck_w))
+        set_val("neck_width", clamped_nw * 0.40 + exp_nw * 0.60)
 
 @app.post("/measure", response_model=MeasurementResponse)
 async def measure(
@@ -309,7 +421,7 @@ async def measure(
             height_cm,
             aruco_scales=aruco_scales,
         )
-        apply_weight_constraint(measurements, height_cm, weight_kg)
+        apply_weight_constraint(measurements, height_cm, weight_kg, clothing_fit=clothing_fit, body_build=body_build)
     except (RuntimeError, ValueError) as error:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
     gc.collect()
