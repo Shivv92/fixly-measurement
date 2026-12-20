@@ -739,13 +739,48 @@
       background: #fdfcfa;
     }
     .cam-shutter:active::after { transform: scale(0.9); }
+    .portal-letter {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .wt-portal-logo {
+      width: 58px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 4px 12px rgba(3, 56, 112, 0.22));
+    }
+    .brand-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .wt-header-logo {
+      width: 44px;
+      height: auto;
+      display: block;
+    }
+    .chart-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .wt-chart-logo {
+      width: 24px;
+      height: auto;
+      flex-shrink: 0;
+      display: block;
+    }
   </style>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 146 168'%3E%3Cpath d='M0.6 0.6H145.4V35.8C130.0 5.1 16.0 5.1 0.6 35.8Z' fill='%23033870'/%3E%3Cpath d='M34.1 50.0L73.0 92.0L111.9 50.0C116.6 89.4 134.9 110.6 144.0 117.8V166.0L73.0 94.0L2.0 166.0V117.8C11.1 110.6 29.4 89.4 34.1 50.0Z' fill='%23033870'/%3E%3C/svg%3E" />
 </head>
 <body>
   <!-- Letter Portal Intro -->
   <div id="portalOverlay">
     <div class="portal-ring">
-      <div class="portal-letter">W</div>
+      <div class="portal-letter" aria-label="Whiite Terrain"><svg class="wt-portal-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 146 168" fill="none"><path d="M0.6 0.6H145.4V35.8C130.0 5.1 16.0 5.1 0.6 35.8Z" fill="#033870"/><path d="M34.1 50.0L73.0 92.0L111.9 50.0C116.6 89.4 134.9 110.6 144.0 117.8V166.0L73.0 94.0L2.0 166.0V117.8C11.1 110.6 29.4 89.4 34.1 50.0Z" fill="#033870"/></svg></div>
     </div>
     <div class="portal-caption">Whiite Terrain</div>
   </div>
@@ -1405,6 +1440,33 @@
       return lines;
     }
 
+    function drawWhiiteTerrainLogo(ctx, x, y, targetH) {
+      const s = targetH / 168;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = "#033870";
+      ctx.beginPath();
+      ctx.moveTo(0.6, 0.6);
+      ctx.lineTo(145.4, 0.6);
+      ctx.lineTo(145.4, 35.8);
+      ctx.bezierCurveTo(130.0, 5.1, 16.0, 5.1, 0.6, 35.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(34.1, 50.0);
+      ctx.lineTo(73.0, 92.0);
+      ctx.lineTo(111.9, 50.0);
+      ctx.bezierCurveTo(116.6, 89.4, 134.9, 110.6, 144.0, 117.8);
+      ctx.lineTo(144.0, 166.0);
+      ctx.lineTo(73.0, 94.0);
+      ctx.lineTo(2.0, 166.0);
+      ctx.lineTo(2.0, 117.8);
+      ctx.bezierCurveTo(11.1, 110.6, 29.4, 89.4, 34.1, 50.0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
     document.getElementById("saveBtn").addEventListener("click", () => {
       if (!lastData) return;
       const entries = Object.entries(lastData.measurements);
