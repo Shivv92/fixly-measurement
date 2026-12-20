@@ -426,3 +426,26 @@ async def measure(
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
     gc.collect()
     return MeasurementResponse(status="completed", measurements=measurements, validation=validation)
+
+# === Whiite Terrain Stability & Memory Protection (Render 512MB Safe) ===
+import asyncio as _wt_asyncio
+import gc as _wt_gc
+from fastapi.responses import JSONResponse as _wt_JSONResponse
+
+_wt_measure_lock = _wt_asyncio.Semaphore(1)
+
+
+@app.middleware("http")
+async def _wt_stability_middleware(request, call_next):
+    if request.url.path == "/measure":
+        async with _wt_measure_lock:
+            try:
+                return await call_next(request)
+            except Exception as exc:
+                return _wt_JSONResponse(
+                    status_code=500,
+                    content={"detail": f"Scan processing failed ({type(exc).__name__}). Please retake clear photos and retry."},
+                )
+            finally:
+                _wt_gc.collect()
+    return await call_next(request)
