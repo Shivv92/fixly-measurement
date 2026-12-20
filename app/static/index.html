@@ -1543,6 +1543,8 @@
 
       const form = new FormData();
       form.append("height_cm", h);
+      form.append("clothing_fit", document.querySelector("#clothingPills .pill-btn.active")?.dataset.val || "regular");
+      form.append("body_build", document.querySelector("#buildPills .pill-btn.active")?.dataset.val || "average");
       const wKg = document.getElementById("weight").value;
       if (wKg) form.append("weight_kg", wKg);
       form.append("front", await resizeImage(front));
