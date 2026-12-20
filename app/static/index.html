@@ -490,6 +490,63 @@
       color: var(--subtle);
     }
     .powered-footer span { color: var(--accent-dark); font-weight: 600; }
+    .cust-section {
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e7ded0;
+    }
+    .cust-title {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted, #7a6c5d);
+      margin: 0 0 10px;
+      font-weight: 600;
+    }
+    .cust-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .cust-field { display: flex; flex-direction: column; gap: 4px; }
+    .cust-field.full { grid-column: 1 / -1; }
+    .cust-field label {
+      font-size: 0.74rem;
+      color: var(--muted, #7a6c5d);
+      font-weight: 500;
+    }
+    .cust-field input,
+    .cust-field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 9px 11px;
+      border: 1px solid #dfd5c5;
+      border-radius: 10px;
+      background: #fdfcfa;
+      color: #382e25;
+      font: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .cust-field input:focus,
+    .cust-field textarea:focus {
+      border-color: var(--accent-dark, #5e4c3a);
+    }
+    .cust-field textarea { resize: vertical; min-height: 54px; }
+    .cust-summary {
+      display: none;
+      margin: 8px 0 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f7f2ea;
+      border: 1px solid #e6dccd;
+      font-size: 0.8rem;
+      color: #4b3e31;
+      line-height: 1.5;
+    }
+    @media (max-width: 520px) {
+      .cust-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -516,6 +573,27 @@
     </div>
 
     <div class="card">
+      <div class="cust-section">
+        <div class="cust-title">Customer &amp; Order Details</div>
+        <div class="cust-grid">
+          <div class="cust-field">
+            <label for="custName">Customer Name</label>
+            <input id="custName" type="text" placeholder="Full name" autocomplete="name" />
+          </div>
+          <div class="cust-field">
+            <label for="custMobile">Mobile Number</label>
+            <input id="custMobile" type="tel" placeholder="+91 98765 43210" autocomplete="tel" />
+          </div>
+          <div class="cust-field full">
+            <label for="custFabric">Fabric Design No.</label>
+            <input id="custFabric" type="text" placeholder="e.g. WT-104" />
+          </div>
+          <div class="cust-field full">
+            <label for="custAddress">Address</label>
+            <textarea id="custAddress" rows="2" placeholder="Customer / delivery address"></textarea>
+          </div>
+        </div>
+      </div>
       <div class="height-header">
         <label for="height">Customer Height</label>
         <div class="height-readout">
@@ -570,6 +648,7 @@
     <div id="resultCard" class="card">
       <h2 class="chart-title">Tailoring Measurement Chart</h2>
       <p id="metaLine" style="font-size:0.78rem;color:var(--muted);"></p>
+      <div id="custSummary" class="cust-summary"></div>
       <div class="fit-bar">
         <button class="fit-btn active" data-fit="body">Body</button>
         <button class="fit-btn" data-fit="slim">Slim Fit</button>
@@ -1001,6 +1080,7 @@
         }
 
         lastData = { height: h, measurements: data.measurements };
+        renderCustomerSummary();
         renderChart();
         statusBox.style.display = "none";
         resultCard.style.display = "block";
@@ -1014,54 +1094,178 @@
       }
     });
 
+    function getCustomerInfo() {
+      return {
+        name: (document.getElementById("custName")?.value || "").trim(),
+        mobile: (document.getElementById("custMobile")?.value || "").trim(),
+        fabric: (document.getElementById("custFabric")?.value || "").trim(),
+        address: (document.getElementById("custAddress")?.value || "").trim().replace(/\s*\r?\n\s*/g, ", "),
+      };
+    }
+
+    function fileSlug(text) {
+      return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 28);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+    }
+
+    function renderCustomerSummary() {
+      const box = document.getElementById("custSummary");
+      if (!box) return;
+      const c = getCustomerInfo();
+      const parts = [];
+      if (c.name) parts.push(`<strong>Name:</strong> ${escapeHtml(c.name)}`);
+      if (c.mobile) parts.push(`<strong>Mobile:</strong> ${escapeHtml(c.mobile)}`);
+      if (c.fabric) parts.push(`<strong>Fabric Design No.:</strong> ${escapeHtml(c.fabric)}`);
+      if (c.address) parts.push(`<strong>Address:</strong> ${escapeHtml(c.address)}`);
+      if (parts.length) {
+        box.innerHTML = parts.join("<br/>");
+        box.style.display = "block";
+      } else {
+        box.innerHTML = "";
+        box.style.display = "none";
+      }
+    }
+
+    ["custName", "custMobile", "custFabric", "custAddress"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("input", renderCustomerSummary);
+    });
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = text.split(/\s+/);
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const test = current ? current + " " + word : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines;
+    }
+
     document.getElementById("saveBtn").addEventListener("click", () => {
       if (!lastData) return;
       const entries = Object.entries(lastData.measurements);
+      const c = getCustomerInfo();
+
       const canvas = document.createElement("canvas");
       canvas.width = 720;
-      canvas.height = 200 + entries.length * 36;
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#fdfcfa"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#382e25"; ctx.font = "600 30px Georgia, serif"; ctx.fillText("WHIITE TERRAIN", 40, 56);
-      ctx.fillStyle = "#7a6c5d"; ctx.font = "16px system-ui"; ctx.fillText(`Bespoke White Shirt Chart  |  Height: ${lastData.height} cm  |  ${FIT_LABELS[currentFit]}`, 40, 88);
-      ctx.strokeStyle = "#e3d8c8"; ctx.beginPath(); ctx.moveTo(40, 110); ctx.lineTo(680, 110); ctx.stroke();
+
+      ctx.font = "15px system-ui";
+      const custLines = [];
+      if (c.name) custLines.push(...wrapCanvasText(ctx, `Customer: ${c.name}`, 616));
+      if (c.mobile) custLines.push(...wrapCanvasText(ctx, `Mobile: ${c.mobile}`, 616));
+      if (c.fabric) custLines.push(...wrapCanvasText(ctx, `Fabric Design No.: ${c.fabric}`, 616));
+      if (c.address) custLines.push(...wrapCanvasText(ctx, `Address: ${c.address}`, 616));
+
+      const hasCust = custLines.length > 0;
+      const boxY = 104;
+      const boxH = hasCust ? custLines.length * 24 + 22 : 0;
+      const dividerY = hasCust ? boxY + boxH + 16 : 110;
+      const startY = dividerY + 36;
+      canvas.height = startY + entries.length * 36 + 44;
+
+      ctx.fillStyle = "#fdfcfa";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#382e25";
+      ctx.font = "600 30px Georgia, serif";
+      ctx.fillText("WHIITE TERRAIN", 40, 56);
+
+      ctx.fillStyle = "#7a6c5d";
+      ctx.font = "16px system-ui";
+      ctx.fillText(`Bespoke White Shirt Chart  |  Height: ${lastData.height} cm  |  ${FIT_LABELS[currentFit]}`, 40, 88);
+
+      if (hasCust) {
+        ctx.fillStyle = "#f7f2ea";
+        ctx.fillRect(40, boxY, 640, boxH);
+        ctx.strokeStyle = "#e3d8c8";
+        ctx.strokeRect(40, boxY, 640, boxH);
+        ctx.fillStyle = "#382e25";
+        ctx.font = "15px system-ui";
+        custLines.forEach((line, idx) => {
+          ctx.fillText(line, 52, boxY + 26 + idx * 24);
+        });
+      }
+
+      ctx.strokeStyle = "#e3d8c8";
+      ctx.beginPath();
+      ctx.moveTo(40, dividerY);
+      ctx.lineTo(680, dividerY);
+      ctx.stroke();
+
       entries.forEach(([k, v], i) => {
         const cm = adjustedCm(k, v.value_cm);
-        const y = 146 + i * 36;
-        ctx.fillStyle = "#5e4c3a"; ctx.font = "18px system-ui"; ctx.fillText(labelize(k), 40, y);
-        ctx.fillStyle = "#382e25"; ctx.font = "600 18px system-ui";
+        const y = startY + i * 36;
+        ctx.fillStyle = "#5e4c3a";
+        ctx.font = "18px system-ui";
+        ctx.fillText(labelize(k), 40, y);
+        ctx.fillStyle = "#382e25";
+        ctx.font = "600 18px system-ui";
         ctx.fillText(`${cm.toFixed(1)} cm  (${(cm / 2.54).toFixed(1)} in)`, 460, y);
       });
-      ctx.fillStyle = "#a89988"; ctx.font = "13px system-ui";
+
+      ctx.fillStyle = "#a89988";
+      ctx.font = "13px system-ui";
       ctx.fillText("POWERED BY FIXLY", 40, canvas.height - 24);
+
+      const tag = fileSlug(c.name || c.fabric || "");
       const a = document.createElement("a");
-      a.download = `whiite-terrain-${currentFit}-${lastData.height}cm.png`;
+      a.download = `whiite-terrain-${tag ? tag + "-" : ""}${currentFit}-${lastData.height}cm.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
     });
 
     document.getElementById("waBtn").addEventListener("click", () => {
       if (!lastData) return;
-      const lines = [`*WHIITE TERRAIN — Bespoke Measurement Chart*`, `Height: ${lastData.height} cm | Fit: ${FIT_LABELS[currentFit]}`];
+      const c = getCustomerInfo();
+      const lines = [`*WHIITE TERRAIN \u2014 Bespoke Measurement Chart*`];
+      if (c.name) lines.push(`Name: *${c.name}*`);
+      if (c.mobile) lines.push(`Mobile: ${c.mobile}`);
+      if (c.fabric) lines.push(`Fabric Design No.: *${c.fabric}*`);
+      if (c.address) lines.push(`Address: ${c.address}`);
+      lines.push(`Height: ${lastData.height} cm | Fit: ${FIT_LABELS[currentFit]}`);
+      lines.push("");
       Object.entries(lastData.measurements).forEach(([k, v]) => {
         const cm = adjustedCm(k, v.value_cm);
-        lines.push(`• ${labelize(k)}: *${cm.toFixed(1)} cm* (${(cm / 2.54).toFixed(1)} in)`);
+        lines.push(`\u2022 ${labelize(k)}: *${cm.toFixed(1)} cm* (${(cm / 2.54).toFixed(1)} in)`);
       });
       lines.push(`\n_Powered by Fixly_`);
       window.open("https://wa.me/?text=" + encodeURIComponent(lines.join("\n")), "_blank");
     });
 
+    function csvCell(val) {
+      const s = String(val ?? "");
+      return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
     document.getElementById("csvBtn").addEventListener("click", () => {
       if (!lastData) return;
+      const c = getCustomerInfo();
       const sid = "S" + String(Date.now()).slice(-4);
-      const rows = [["subject_id", "measurement", "ai_cm", "tailor_cm"]];
+      const rows = [[
+        "subject_id", "customer_name", "mobile", "address", "fabric_design_no",
+        "height_cm", "fit", "measurement", "ai_cm", "tailor_cm"
+      ]];
       Object.entries(lastData.measurements).forEach(([k, v]) => {
-        rows.push([sid, k, v.value_cm.toFixed(2), ""]);
+        rows.push([
+          sid, c.name, c.mobile, c.address, c.fabric,
+          lastData.height, FIT_LABELS[currentFit], k, v.value_cm.toFixed(2), ""
+        ]);
       });
-      const csv = rows.map((r) => r.join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv" });
+      const csv = rows.map((r) => r.map(csvCell).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const tag = fileSlug(c.name || c.fabric || "");
       const a = document.createElement("a");
-      a.download = `whiite-terrain-calibration-${lastData.height}cm-${Date.now()}.csv`;
+      a.download = `whiite-terrain-calibration-${tag ? tag + "-" : ""}${lastData.height}cm-${Date.now()}.csv`;
       a.href = URL.createObjectURL(blob);
       a.click();
     });
