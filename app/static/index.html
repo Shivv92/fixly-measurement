@@ -773,6 +773,201 @@
       flex-shrink: 0;
       display: block;
     }
+    /* === Smooth Polish & Motion System === */
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+
+    .portal-letter {
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .wt-portal-logo {
+      width: 58px;
+      height: auto;
+      display: block;
+      animation: wtLogoFloat 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      filter: drop-shadow(0 6px 18px rgba(3, 56, 112, 0.22));
+      will-change: transform, opacity;
+    }
+    .brand-logo-wrap { display: flex; justify-content: center; margin-bottom: 10px; }
+    .wt-header-logo {
+      width: 44px;
+      height: auto;
+      display: block;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .wt-header-logo:hover { transform: scale(1.06); }
+    .chart-head { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .wt-chart-logo { width: 24px; height: auto; flex-shrink: 0; display: block; }
+
+    #portalOverlay {
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.65s;
+      will-change: opacity, transform;
+    }
+    #appWrap {
+      animation: wtFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .card {
+      transition: box-shadow 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Tactile smooth buttons & pills */
+    .btn, .btn-sec, .pill-btn, .fit-btn {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.22s ease,
+                  border-color 0.22s ease,
+                  color 0.22s ease,
+                  box-shadow 0.22s ease !important;
+      will-change: transform;
+    }
+    .btn:hover:not(:disabled), .btn-sec:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(3, 56, 112, 0.12);
+    }
+    .btn:active:not(:disabled), .btn-sec:active:not(:disabled),
+    .pill-btn:active, .fit-btn:active {
+      transform: scale(0.975) !important;
+    }
+    .btn:disabled {
+      opacity: 0.78;
+      cursor: wait;
+    }
+    .pill-btn.active, .fit-btn.active {
+      background: #033870 !important;
+      border-color: #033870 !important;
+      color: #fdfcfa !important;
+      box-shadow: 0 4px 12px rgba(3, 56, 112, 0.22);
+    }
+
+    /* Smooth form focus & sliders */
+    .cust-field input, .cust-field textarea, .cust-field select, .height-input-row input {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .cust-field input:focus, .cust-field textarea:focus, .cust-field select:focus, .height-input-row input:focus {
+      border-color: #033870 !important;
+      box-shadow: 0 0 0 3px rgba(3, 56, 112, 0.12);
+    }
+    .height-slider {
+      accent-color: #033870;
+      cursor: pointer;
+    }
+
+    /* Smooth photo upload slots + Ready badge */
+    .slot {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.22s ease,
+                  box-shadow 0.22s ease !important;
+    }
+    .slot:hover {
+      transform: translateY(-2px);
+      border-color: #033870;
+      box-shadow: 0 8px 20px rgba(3, 56, 112, 0.10);
+    }
+    .slot img {
+      transition: opacity 0.32s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slot.has-photo {
+      border-color: #033870 !important;
+      box-shadow: 0 4px 14px rgba(3, 56, 112, 0.14);
+    }
+    .slot.has-photo::after {
+      content: "\2713";
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #033870;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      animation: wtPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slot.slot-missing {
+      border-color: #dc2626 !important;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22) !important;
+      animation: wtShake 0.4s ease;
+    }
+
+    /* Smooth scan progress shimmer & result reveal */
+    .scan-progress { overflow: hidden; border-radius: 999px; }
+    .scan-progress.active .scan-bar {
+      background: linear-gradient(90deg, #033870 0%, #2563eb 50%, #033870 100%);
+      background-size: 200% 100%;
+      animation: wtShimmer 1.3s linear infinite;
+    }
+    #resultCard.wt-reveal {
+      animation: wtFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #chartBody tr {
+      transition: background-color 0.2s ease;
+    }
+    #chartBody.wt-flash {
+      animation: wtSoftPulse 0.28s ease;
+    }
+
+    /* Floating toast feedback */
+    .wt-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #033870;
+      color: #fdfcfa;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 28px rgba(3, 56, 112, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10000;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .wt-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @keyframes wtLogoFloat {
+      0%   { opacity: 0; transform: scale(0.84) translateY(8px); }
+      60%  { opacity: 1; transform: scale(1.03) translateY(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes wtFadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes wtPopIn {
+      from { opacity: 0; transform: scale(0.5); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes wtShimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes wtSoftPulse {
+      0%   { opacity: 0.55; }
+      100% { opacity: 1; }
+    }
+    @keyframes wtShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 146 168'%3E%3Cpath d='M0.6 0.6H145.4V35.8C130.0 5.1 16.0 5.1 0.6 35.8Z' fill='%23033870'/%3E%3Cpath d='M34.1 50.0L73.0 92.0L111.9 50.0C116.6 89.4 134.9 110.6 144.0 117.8V166.0L73.0 94.0L2.0 166.0V117.8C11.1 110.6 29.4 89.4 34.1 50.0Z' fill='%23033870'/%3E%3C/svg%3E" />
 </head>
@@ -1783,6 +1978,170 @@
             countEl.textContent = String(left);
           }
         }, 1000);
+      });
+    })();
+
+    /* === Whiite Terrain Smooth UX & Reliability Controller === */
+    (function initSmoothPolish() {
+      // A. Silent Render free-tier wake-up ping as soon as page opens
+      fetch(window.location.origin + "/", { method: "HEAD", cache: "no-store" }).catch(() => {});
+
+      // B. Floating Toast helper
+      const toastEl = document.createElement("div");
+      toastEl.className = "wt-toast";
+      document.body.appendChild(toastEl);
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      // C. Tap-to-skip failsafe on opening portal so it never blocks user
+      const portal = document.getElementById("portalOverlay");
+      if (portal) {
+        portal.addEventListener("click", () => {
+          portal.style.opacity = "0";
+          portal.style.pointerEvents = "none";
+          setTimeout(() => { portal.style.display = "none"; }, 450);
+        });
+      }
+
+      // D. Live photo-ready badges & missing-state clearing on all 3 slots
+      [
+        { input: "front", slot: "slotFront", prev: "prevFront" },
+        { input: "side",  slot: "slotSide",  prev: "prevSide" },
+        { input: "back",  slot: "slotBack",  prev: "prevBack" },
+      ].forEach(({ input, slot, prev }) => {
+        const inp = document.getElementById(input);
+        const box = document.getElementById(slot);
+        const img = document.getElementById(prev);
+        if (!inp || !box) return;
+        const syncSlot = () => {
+          const hasFile = !!(inp.files && inp.files.length > 0);
+          box.classList.toggle("has-photo", hasFile);
+          if (hasFile) {
+            box.classList.remove("slot-missing");
+            if (img && (!img.src || img.src === window.location.href)) {
+              img.src = URL.createObjectURL(inp.files[0]);
+              img.style.display = "block";
+            }
+          }
+        };
+        inp.addEventListener("change", syncSlot);
+        syncSlot();
+      });
+
+      // E. Pre-scan validation + friendly cold-start progress ticker
+      const runBtn = document.getElementById("runBtn");
+      const statusBox = document.getElementById("statusBox");
+      const resultCard = document.getElementById("resultCard");
+      const defaultRunText = runBtn ? runBtn.textContent : "Generate 23 Measurements";
+
+      if (runBtn) {
+        runBtn.addEventListener("click", (e) => {
+          const hVal = parseFloat(document.getElementById("height")?.value || "");
+          const wVal = parseFloat(document.getElementById("weight")?.value || "");
+          if (Number.isNaN(hVal) || hVal < 100 || hVal > 230) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            showToast("Enter a valid height (100\u2013230 cm)");
+            document.getElementById("height")?.focus();
+            return;
+          }
+          if (Number.isNaN(wVal) || wVal < 30 || wVal > 220) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            showToast("Enter a valid weight (30\u2013220 kg)");
+            document.getElementById("weight")?.focus();
+            return;
+          }
+
+          const missing = [];
+          [
+            { id: "front", slot: "slotFront", name: "Front" },
+            { id: "side",  slot: "slotSide",  name: "Side" },
+            { id: "back",  slot: "slotBack",  name: "Back" },
+          ].forEach((v) => {
+            const inp = document.getElementById(v.id);
+            const sl = document.getElementById(v.slot);
+            const ok = !!(inp && inp.files && inp.files.length > 0);
+            if (!ok) {
+              missing.push(v);
+              if (sl) {
+                sl.classList.remove("slot-missing");
+                void sl.offsetWidth;
+                sl.classList.add("slot-missing");
+              }
+            }
+          });
+
+          if (missing.length) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const names = missing.map((m) => m.name).join(", ");
+            if (statusBox) {
+              statusBox.className = "status err";
+              statusBox.style.display = "block";
+              statusBox.textContent = "Please add photo(s): " + names + ".";
+            }
+            document.getElementById(missing[0].slot)?.scrollIntoView({ behavior: "smooth", block: "center" });
+            showToast("Missing " + names + " photo");
+            return;
+          }
+
+          // Start smooth loading progress messages while backend processes
+          let elapsed = 0;
+          runBtn.textContent = "Analyzing 3 Views...";
+          const watch = setInterval(() => {
+            elapsed += 1;
+            if (!runBtn.disabled && elapsed >= 2) {
+              clearInterval(watch);
+              runBtn.textContent = defaultRunText;
+              if (resultCard && resultCard.style.display !== "none") {
+                resultCard.classList.remove("wt-reveal");
+                void resultCard.offsetWidth;
+                resultCard.classList.add("wt-reveal");
+                showToast("23 measurements ready \u2713");
+              }
+              return;
+            }
+            if (statusBox && runBtn.disabled) {
+              if (elapsed === 6) {
+                statusBox.className = "status";
+                statusBox.style.display = "block";
+                statusBox.textContent = "Waking up measurement server & reading body landmarks...";
+              } else if (elapsed === 18) {
+                statusBox.textContent = "Almost done \u2014 fusing height, weight & 3-view pose...";
+              } else if (elapsed === 35) {
+                statusBox.textContent = "Server cold-start finishing up, thank you for waiting...";
+              }
+            }
+          }, 1000);
+        }, true);
+      }
+
+      // F. Smooth row pulse when switching Fit tabs
+      const chartBody = document.getElementById("chartBody");
+      document.querySelectorAll(".fit-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!chartBody) return;
+          chartBody.classList.remove("wt-flash");
+          void chartBody.offsetWidth;
+          chartBody.classList.add("wt-flash");
+        });
+      });
+
+      // G. Export button confirmation toasts
+      document.getElementById("saveBtn")?.addEventListener("click", () => {
+        if (typeof lastData !== "undefined" && lastData) showToast("Chart PNG saved \u2713");
+      });
+      document.getElementById("waBtn")?.addEventListener("click", () => {
+        if (typeof lastData !== "undefined" && lastData) showToast("Opening WhatsApp...");
+      });
+      document.getElementById("csvBtn")?.addEventListener("click", () => {
+        if (typeof lastData !== "undefined" && lastData) showToast("Calibration CSV exported \u2713");
       });
     })();
   </script>
