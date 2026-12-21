@@ -60,7 +60,7 @@ def parse_json(value: str, field_name: str) -> object:
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "service": "fixly-measurement-engine"}
+    return {"status": "ok", "service": "fixly-measurement-engine", "build_sha": (os.getenv("RENDER_GIT_COMMIT") or "local")[:12]}
 
 
 @app.get("/")
@@ -429,6 +429,9 @@ async def measure(
 ) -> MeasurementResponse:
     protocol_result = validate_capture_protocol(parse_protocol(capture_protocol))
     front_bytes, side_bytes, back_bytes = await read_upload(front), await read_upload(side), await read_upload(back)
+    _wt_check_upload_size(front_bytes, 'Front')
+    _wt_check_upload_size(side_bytes, 'Side')
+    _wt_check_upload_size(back_bytes, 'Back')
     _wt_pose_cache = {}
     import app.services.image_validation as _iv_mod
     _orig_iv_analyze = _iv_mod.analyze_pose
