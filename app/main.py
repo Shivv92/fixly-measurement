@@ -1,3 +1,4 @@
+import os
 import gc
 """FastAPI entry point. Uploads remain in memory and are not written to disk."""
 
@@ -73,6 +74,9 @@ async def validate_scan_quality(
 ) -> dict[str, object]:
     """Report image quality, MediaPipe pose/orientation checks, and ArUco scale markers."""
     front_bytes, side_bytes, back_bytes = await read_upload(front), await read_upload(side), await read_upload(back)
+    _wt_check_upload_size(front_bytes, 'Front')
+    _wt_check_upload_size(side_bytes, 'Side')
+    _wt_check_upload_size(back_bytes, 'Back')
     try:
         quality = {
             "front": assess_image_quality(front_bytes),
@@ -401,6 +405,16 @@ def apply_weight_constraint(
         exp_nw = (neck / 3.14159) * 1.06
         clamped_nw = max(exp_nw * 0.90, min(exp_nw * 1.10, neck_w))
         set_val("neck_width", clamped_nw * 0.40 + exp_nw * 0.60)
+
+_WT_MAX_UPLOAD_BYTES = int(os.getenv("MAX_UPLOAD_BYTES", str(12 * 1024 * 1024)))
+
+def _wt_check_upload_size(raw: bytes, label: str) -> None:
+    if len(raw) > _WT_MAX_UPLOAD_BYTES:
+        mb = _WT_MAX_UPLOAD_BYTES / (1024 * 1024)
+        raise HTTPException(
+            status_code=413,
+            detail=f"{label} photo exceeds {mb:.0f}MB limit. Please retake or compress and retry.",
+        )
 
 @app.post("/measure", response_model=MeasurementResponse)
 async def measure(
