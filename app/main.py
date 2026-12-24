@@ -1,3 +1,4 @@
+from fastapi.middleware.cors import CORSMiddleware
 import os
 import gc
 """FastAPI entry point. Uploads remain in memory and are not written to disk."""
@@ -27,6 +28,14 @@ from app.services.scan_reconstruction import reconstruct_temporary_scan
 from app.services.visual_odometry import estimate_motion
 
 app = FastAPI(title="Fixly AI Body Measurement Engine", version="0.3.0")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 provider = MultiViewAnthropometryProvider()
 
